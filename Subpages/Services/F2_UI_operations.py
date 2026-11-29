@@ -1,9 +1,10 @@
 import streamlit as st
 import pandas as pd
+from pandas.io.formats.style import Styler
 from Subpages.Resources_ui import UiConfigAndIcons
 from Subpages.Resources_ui_objects import render_warning_info
 from Subpages.Dialog.APP_universal_dialog import display_download_complete_toast
-from Subpages.Operational.F2_operational_functions import df_styling
+from Subpages.Operational.F2_operational_functions import adjust_df
 from Subpages.Universal.Charts import create_pie_chart, create_bar_chart
 from Subpages.Universal.Universal_functions import display_df_index_hidden
 
@@ -37,9 +38,9 @@ def display_interactive_table_and_charts(df:pd.DataFrame) -> pd.DataFrame:
     - Dysplaing charts
     '''
 
-    category_options = sorted(df["Category"].dropna().unique().tolist())
+    category_options = sorted(df["category"].dropna().unique().tolist())
 
-    additional_services_options = sorted(df['Additional service'].dropna().unique().tolist())
+    additional_services_options = sorted(df['additional_service'].dropna().unique().tolist())
 
 
     # Multiselect filter - Category
@@ -53,8 +54,8 @@ def display_interactive_table_and_charts(df:pd.DataFrame) -> pd.DataFrame:
 
     multiselect_validation(category, "category")
 
-    min_price = df['Price'].min()
-    max_price = df['Price'].max()
+    min_price = df['product_price'].min()
+    max_price = df['product_price'].max()
 
  
     # Slider - price 
@@ -82,8 +83,8 @@ def display_interactive_table_and_charts(df:pd.DataFrame) -> pd.DataFrame:
 
 
     # Slider
-    min_price_ads = df["Additional service price"].min()
-    max_price_ads = df["Additional service price"].max()
+    min_price_ads = df["additional_service_price"].min()
+    max_price_ads = df["additional_service_price"].max()
     
     st.write("")
 
@@ -97,15 +98,16 @@ def display_interactive_table_and_charts(df:pd.DataFrame) -> pd.DataFrame:
 
 
     df_filtered = df[
-        (df["Category"].isin(category))
-        & ((df["Price"] <= to_price) & (df["Price"] >= from_price))
-        & (df["Additional service"].isin(additional_services))
-        & ((df["Additional service price"] <= to_price_ads) & (df["Additional service price"] >= from_price_ads))
+        (df["category"].isin(category))
+        & ((df["product_price"] <= to_price) & (df["product_price"] >= from_price))
+        & (df["additional_service"].isin(additional_services))
+        & ((df["additional_service_price"] <= to_price_ads) & (df["additional_service_price"] >= from_price_ads))
     ]
         
 
-    # DF styling prior data visualization
-    df_filtered_styled = df_styling(df_filtered)
+    # DF adjustment prior data visualization
+    df_filtered_styled: Styler = adjust_df(df_filtered)
+    df_filtered_ui_names: pd.DataFrame = adjust_df(df_filtered, styling=False)
 
     # ===== UI =====
     st.write("")
@@ -128,9 +130,9 @@ def display_interactive_table_and_charts(df:pd.DataFrame) -> pd.DataFrame:
         with tab2:
             st.plotly_chart(
                 create_pie_chart(
-                    df_filtered,
+                    df_filtered_ui_names,
                     "Product",
-                    "Price",
+                    "Product price",
                     False
                     )
                 )
@@ -138,9 +140,9 @@ def display_interactive_table_and_charts(df:pd.DataFrame) -> pd.DataFrame:
         with tab3:
             st.plotly_chart(
                 create_bar_chart(
-                    df_filtered,
+                    df_filtered_ui_names,
                     "Product",
-                    "Price",
+                    "Product price",
                     )
                 )
 

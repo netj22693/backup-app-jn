@@ -1,12 +1,10 @@
-import streamlit as st
 import time
 import pandas as pd
 import pandasql as ps
 from pandas.io.formats.style import Styler
-import plotly.express as px
 from xml.etree.ElementTree import Element
-from plotly.graph_objects import Figure
 from Subpages.Resources_ui_objects import render_success_info, render_warning_info
+from Subpages.Data.F2_input_data import DF_CONFIG
 
 
 # ======= SQL to DF ======
@@ -204,41 +202,39 @@ def f2_xml_data_parsing_find_conditional_with_none_condition(
 
 # ======= DF styling ======
 
-def df_styling(df: pd.DataFrame) -> Styler:
+def adjust_df(df: pd.DataFrame, styling: bool = True) -> pd.DataFrame | Styler:
 
     '''
-    - Formating of decimals 
-    - Function unified for mutliple DFs with different column names
-    - Principle 
-        - dictionary of columns
-        - df -> if any column name in this dictionary -> apply predefined format
-        - df -> if no column in this list, continue
-    '''
+    - Unify DF column names for UI and Charts purposes
+    - Optional: Formating of float/decimals
+    - Principle: If column from DF present in the CONFIG, then column name and format (if requested) is changed
 
-    decimals = "{:,.2f}"
+    - Return:
+        1) DF with new column names -> pd.DataFrame
+        2) DF styled with formated values -> Styler
+    ''' 
 
-    formats = {
-        "Price": decimals,
-        "Additional service price": decimals,
-        "Sum price": decimals,
-        "% ratio": decimals,
-        "Sum add. services": decimals,
-        "Sum price + add. services": decimals,
-        "Avg product price": decimals,
-        "Avg price WITH add. services": decimals,
-        "Δ delta": decimals,
-        "Sum": decimals,
-        "Avg" : decimals
-    }
+    rename_columns = {}
+    format_columns = {}
 
-    new_formats = {}
+    for key, value in DF_CONFIG.items():
+        if key in df.columns:
+            new_name = value["df"]
+            new_format = value.get("format")
 
-    # For loop to keep only existing columns
-    for k, v in formats.items():
-        if k in df.columns:
-            new_formats[k] = v
-  
-    return df.style.format(new_formats)
+            if new_name:
+                rename_columns[key] = new_name
+
+            if new_format:
+                format_columns[new_name] = new_format       
+
+    df_renamed = df.rename(columns=rename_columns)
+
+    if not styling:
+        return df_renamed
+    
+    else:
+        return df_renamed.style.format(format_columns)
 
 
 # ======= UTC time ======

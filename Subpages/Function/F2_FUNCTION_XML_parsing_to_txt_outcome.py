@@ -12,8 +12,8 @@ from Subpages.Universal.Validation_XML_against_XML_Schema import validate_xml_ag
 from Subpages.Universal.XML_operations import get_xml_root, xml_data_parsing_find, xml_data_parsing_get, xml_data_parsing_find_conditional
 from Subpages.Services.F2_UI_operations import initiate_session_state_f2, download_summary, display_interactive_table_and_charts
 from Subpages.Expander.F2_expanders import show_expander_help, xsd_not_passed, show_expander_help_validation_process
-from Subpages.Operational.F2_operational_functions import f2_xml_data_parsing_find_including_additional_services, df_styling, data_validation, data_validation_services, f2_xml_data_parsing_find_conditional_with_none_condition, get_utc_time_custom_string, get_warning_scenario, display_warning_f2, run_sql_query_df
-from Subpages.SQL.F2_SQL_queries import get_sql_query_item_inc_add_service, get_sql_query_percentage_product_prices_category, get_sql_query_percentage_product_prices_category_inc_add_serv, get_sql_query_percentage_add_services, sql_query_no_items_product_category, sql_query_no_items_with_additional_service, sql_query_no_items_without_additional_service, sql_query_expensive_item, sql_query_cheapest_item, sql_query_avg_product_price, sql_query_avg_price_with_add_serv, sql_query_avg_price_of_add_serv
+from Subpages.Operational.F2_operational_functions import f2_xml_data_parsing_find_including_additional_services, adjust_df, data_validation, data_validation_services, f2_xml_data_parsing_find_conditional_with_none_condition, get_utc_time_custom_string, get_warning_scenario, display_warning_f2, run_sql_query_df
+from Subpages.SQL.F2_SQL_queries import Sql1, Sql2,Sql3,Sql4
 
 
 
@@ -268,25 +268,21 @@ if upload is not None:
     # Data to DFs
     # Note: *must be float due to filtring
 
-    # 1) Not editable table
-    df = pd.DataFrame({
-        "Item id" : detail_list["attribute"],
-        "Product" : detail_list["product_name"],
-        "Price" : detail_list["product_price"], # *float    
-        "Category" : detail_list["category"], 
-        "Additional service" : detail_list["additional_service_all"], 
-        "Additional service price" : detail_list["price_including_zero"]  # *float           
+    df_sql = pd.DataFrame({
+        "item_id" : detail_list["attribute"],
+        "product" : detail_list["product_name"],
+        "total_price": [a + b for a, b in zip(detail_list["product_price"], detail_list["price_including_zero"])],
+        "product_price" : detail_list["product_price"], # *float    
+        "category" : detail_list["category"], 
+        "additional_service" : detail_list["additional_service_all"], 
+        "additional_service_price" : detail_list["price_including_zero"]  # *float              
         })
 
-    # 2) Table for SQL queries
-    df_sql = pd.DataFrame({
-        "Item_id" : detail_list["attribute"],
-        "Product" : detail_list["product_name"],
-        "Price" : detail_list["product_price"], # *float    
-        "Category" : detail_list["category"], 
-        "Additional_service" : detail_list["additional_service_all"], 
-        "Additional_service_price" : detail_list["price_including_zero"]  # *float              
-        })
+    # Creation of another DF for chart purposes
+    df = adjust_df(
+        df_sql.copy(),
+        styling=False
+    )
 
 
     # ==== UI ====
@@ -296,7 +292,6 @@ if upload is not None:
         show_expander_help_validation_process()
 
 
-    
     st.write("------")
     st.write("#### Data Visualization")
     ''
@@ -326,71 +321,89 @@ if upload is not None:
         '' 
         st.write(f"- Items in **each product Category** (Total: {number_products}):")
         display_df_index_hidden(
-            run_sql_query_df(
-                sql_query_no_items_product_category,
-                df_sql
+            adjust_df(
+                run_sql_query_df(
+                    Sql1.sql_query_count_items_per_category,
+                    df_sql
                 )
             )
+        )
 
         ''
         st.write("- Items having **additional services**:")
         display_df_index_hidden(
-            run_sql_query_df(
-                sql_query_no_items_with_additional_service,
-                df_sql
+            adjust_df(
+                run_sql_query_df(
+                    Sql1.get_sql_query_count_items_where_additional_service(is_present=True),
+                    df_sql
                 )
-            )
+            )   
+        )
 
         ''
         st.write("- Items **without** additional service:")
         display_df_index_hidden(
-            run_sql_query_df(
-                sql_query_no_items_without_additional_service,
-                df_sql
+            adjust_df(
+                run_sql_query_df(
+                    Sql1.get_sql_query_count_items_where_additional_service(is_present=False),
+                    df_sql
                 )
             )
+        )
 
     with st.expander("SQL Queries 2 - Prices/Costs", icon=UiConfigAndIcons.Expanders.table):
 
         # DF styling -> 2 decimals       
-        df_expensive = df_styling(
+        df_expensive = adjust_df(
             run_sql_query_df(
-                sql_query_expensive_item,
+                Sql2.get_sql_query_boundary_item_total_price(boundary="max"),
                 df_sql
                 )
             )
 
-        df_expensive_warranty = df_styling(
+        df_expensive_warranty = adjust_df(
             run_sql_query_df(
-                get_sql_query_item_inc_add_service('Extended warranty', 'DESC'),
+                Sql2.get_sql_query_boundary_item_additional_service(
+                    boundary="max",
+                    service="Extended warranty"
+                    ),
                 df_sql
                 )
             )
 
-        df_expensive_insurance = df_styling(
+        df_expensive_insurance = adjust_df(
             run_sql_query_df(
-                get_sql_query_item_inc_add_service('Insurance', 'DESC'),
+                Sql2.get_sql_query_boundary_item_additional_service(
+                    boundary="max",
+                    service="Insurance"
+                    ),
                 df_sql
                 )
             )
 
-        df_cheapest = df_styling(
+        df_cheapest = adjust_df(
             run_sql_query_df(
-                sql_query_cheapest_item,
+                Sql2.get_sql_query_boundary_item_total_price(boundary="min"),
                 df_sql
                 )
             )
 
-        df_cheapest_warranty = df_styling(
+        df_cheapest_warranty = adjust_df(
             run_sql_query_df(
-                get_sql_query_item_inc_add_service('Extended warranty', 'ASC'),
+                Sql2.get_sql_query_boundary_item_additional_service(
+                    boundary="min",
+                    service="Extended warranty"
+                    ),
                 df_sql
                 )
             )
 
-        df_cheapest_insurance = df_styling(
+        df_cheapest_insurance = adjust_df(
             run_sql_query_df(
-                get_sql_query_item_inc_add_service('Insurance', 'ASC'),
+                Sql2.get_sql_query_boundary_item_additional_service(
+                    boundary="min",
+                    service="Insurance"
+                    ),
                 df_sql
                 )
             )
@@ -399,14 +412,14 @@ if upload is not None:
         ''
         st.write(f"- Currency: **{currency}**")
         ''  
-        st.write("- The **most expensive** item (Price):")
+        st.write("- The **most expensive** item (Total price):")
         display_df_index_hidden(df_expensive)
         ''
         st.write("- The **most expensive additional service**:")
         display_df_index_hidden(df_expensive_warranty)
         display_df_index_hidden(df_expensive_insurance)
         ''
-        st.write("- The **cheapest** item (Price):")
+        st.write("- The **cheapest** item (Total price):")
         display_df_index_hidden(df_cheapest)
         ''
         st.write("- The **cheapest additional service**:")
@@ -417,23 +430,23 @@ if upload is not None:
     with st.expander("SQL Queries 3 & Pie Charts - % Ratio", icon=UiConfigAndIcons.Expanders.pie_chart):
 
         # DF styling -> 2 decimals
-        df_ratio_category = df_styling(
+        df_ratio_category = adjust_df(
             run_sql_query_df(
-                get_sql_query_percentage_product_prices_category(total_sum),
+                Sql3.get_sql_query_ratio_sum_product_price_per_cateory(total_sum),
                 df_sql
             )
         )
 
-        df_ratio_category_with_services = df_styling(
+        df_ratio_category_with_services = adjust_df(
             run_sql_query_df(
-                get_sql_query_percentage_product_prices_category_inc_add_serv(to_pay),
+                Sql3.get_sql_query_ratio_sum_total_price_per_category(to_pay),
                 df_sql
             )
         )
 
-        df_ratio_services_per_category = df_styling(
+        df_ratio_services_per_category = adjust_df(
             run_sql_query_df(
-                get_sql_query_percentage_add_services(total_sum_services),
+                Sql3.get_sql_query_ratio_sum_additional_services_per_category(total_sum_services),
                 df_sql
             )
         )
@@ -511,7 +524,7 @@ if upload is not None:
         st.write(f"- No. of items: **{number_products}**")
 
         '' 
-        st.write(f"- **(1) Percentage % ratio** - product price per **Category**. Sum: **{total_sum:,.2f} {currency}**{w3_badge}")
+        st.write(f"- **(1) Percentage % ratio** - **Sum product price** per **Category**. Sum: **{total_sum:,.2f} {currency}**{w3_badge}")
 
         # Warning logic
         if w3_result:
@@ -521,7 +534,7 @@ if upload is not None:
         display_df_index_hidden(df_ratio_category)
 
         ''
-        st.write(f"- **(2) Percentage % ratio** - product price per **Category**. Sum: **{to_pay:,.2f} {currency}**{w1_badge}, **including** additional services **{total_sum_services:,.2f} {currency}**. {w2_badge}")
+        st.write(f"- **(2) Percentage % ratio** - **Total price** per **Category**. Sum: **{to_pay:,.2f} {currency}**{w1_badge}, **including** additional services **{total_sum_services:,.2f} {currency}**. {w2_badge}")
 
         # Warning logic
         if w1_result:
@@ -531,7 +544,7 @@ if upload is not None:
         display_df_index_hidden(df_ratio_category_with_services)
 
         ''
-        st.write(f"- **(3) Percentage % ratio** of **additional services** per **Category**. Sum: **{total_sum_services:,.2f} {currency}**{w2_badge}")
+        st.write(f"- **(3) Percentage % ratio** - **Sum additional services** per **Category**. Sum: **{total_sum_services:,.2f} {currency}**{w2_badge}")
 
         # Warning logic
         if w2_result:
@@ -549,7 +562,7 @@ if upload is not None:
                 df_ratio_category_pie,
                 "Category",
                 "Costs",
-                "(1) Ratio of product costs per Category:",
+                "(1) Ratio - Sum product price per Category:",
                 True,
                 "Costs"
                 )
@@ -571,7 +584,7 @@ if upload is not None:
                 df_ratio_category_with_services_pie,
                 "Category",
                 "Costs",
-                "(3) Ratio of additional services per Category:",
+                "(3) Ratio - Sum add. services per Category:",
                 True,
                 "Costs"
                 )
@@ -581,23 +594,23 @@ if upload is not None:
     with st.expander("SQL Queries 4 - Average", icon=UiConfigAndIcons.Expanders.table):
 
         # DF styling -> 2 decimals
-        df_avg_product_price = df_styling(
+        df_avg_product_price = adjust_df(
             run_sql_query_df(
-                sql_query_avg_product_price,
+                Sql4.sql_query_avg_product_price_per_category,
                 df_sql
                 )
             )
 
-        df_avg_price_incl_services = df_styling(
+        df_avg_product_price_including_additional_services = adjust_df(
             run_sql_query_df(
-                sql_query_avg_price_with_add_serv,
+                Sql4.sql_query_avg_product_price_including_additional_services,
                 df_sql
             )
         )
        
-        df_avg_price_service = df_styling(
+        df_avg_price_service = adjust_df(
             run_sql_query_df(
-                sql_query_avg_price_of_add_serv,
+                Sql4.sql_query_avg_price_of_additional_services,
                 df_sql
             )
         )
@@ -614,19 +627,16 @@ if upload is not None:
 
         ''
         st.write(f"""
-        - **Average product price including additional service** per Category:
-            - Δ delta = avg(Price with add. services)  - avg(Price without add. services)   
+        - **Average product price including additional services** per Category:
+            - Δ delta = avg(Product price with add. services)  - avg(Product price)   
             - Δ delta **0.00** -> No additional service in the category  
         """)
 
-        display_df_index_hidden(df_avg_price_incl_services)
+        display_df_index_hidden(df_avg_product_price_including_additional_services)
 
         ''
         st.write(f"""
         - **Average price of additional services:**
-            - Count - items having the service
-            - Sum - sum of costs
-            - Avg - average cost per item 
         """)
         display_df_index_hidden(df_avg_price_service)
     
@@ -641,7 +651,7 @@ if upload is not None:
     st.write("##### Interactive table and charts:")
 
     # The full filtering logic
-    display_interactive_table_and_charts(df)
+    display_interactive_table_and_charts(df_sql)
 
 
     ''
@@ -663,7 +673,7 @@ if upload is not None:
             create_bar_chart(
                 df,
                 "Product",
-                ["Price","Additional service price"],
+                ["Product price","Additional service price"],
                 )
             )
 

@@ -49,6 +49,7 @@ def display_release_notes_expander_f1_f2():
         st.write("")
         st.write("""
         - F2:
+            - **v72.9** - Improvement and unification of data contract between DFs, SQL and UI - 29-Nov-2026
             - **v72.8** - Change of execution logic & Code refactoring & UI refresh (highlighting incorrect data) - 27-Nov-2026
             - **v67.8** - XML Schema/XSD validation - limited to 30 detail lines - 13-Aug-2026
             - **v64.8** - Widgets/filters - logic rebuilt to be more dynamic - 05-July-2026
