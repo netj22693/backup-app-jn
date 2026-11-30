@@ -53,7 +53,7 @@ if upload is not None:
     validation_result = validate_xml_against_xsd(
         "F2",
         upload,
-        "Subpages/Data/F2_XML_Schema_v1.xsd"
+        "Subpages/Data/F2_XML_Schema_v2.xsd"
         )
 
     if validation_result == False:

@@ -13,6 +13,7 @@ xsd_structure = '''<?xml version="1.0" encoding="UTF-8"?>
 								<xs:simpleType>
 									<xs:restriction base="xs:string">
 										<xs:minLength value="1"/>
+										<xs:maxLength value="30"/>
 									</xs:restriction>
 								</xs:simpleType>
 							</xs:element>
@@ -74,7 +75,14 @@ xsd_structure = '''<?xml version="1.0" encoding="UTF-8"?>
 									</xs:restriction>
 								</xs:simpleType>
 							</xs:element>
-							<xs:element name="product_name" type="xs:string"/>
+							<xs:element name="product_name">
+								<xs:simpleType>
+									<xs:restriction base="xs:string">
+										<xs:minLength value="1"/>
+										<xs:maxLength value="50"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
 							<xs:element name="price_amount">
 								<xs:simpleType>
 									<xs:restriction base="xs:decimal">
