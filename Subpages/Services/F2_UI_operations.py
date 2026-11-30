@@ -9,6 +9,50 @@ from Subpages.Universal.Charts import create_pie_chart, create_bar_chart
 from Subpages.Universal.Universal_functions import display_df_index_hidden
 
 
+def initiate_session_state_f2_interactive_table(data: dict[list | bool | float]):
+
+    '''
+    - Initiating session states for purpose/possibility of reseting filters
+    '''
+
+    # Toogles
+    if "key_toggle_additional_service_f2_interactive_table" not in st.session_state:
+        st.session_state["key_toggle_additional_service_f2_interactive_table"] = data["additional_service"]["toggle_default"]
+
+    if "key_toggle_product_f2_interactive_table" not in st.session_state:
+        st.session_state["key_toggle_product_f2_interactive_table"] = data["product_price"]["toggle_default"]
+
+    # Multiselect
+    if "key_multiselect_category_f2_interactive_table" not in st.session_state:
+        st.session_state["key_multiselect_category_f2_interactive_table"] = data["category"]["options"]
+
+
+    # Sliders
+    if "key_slider_total_price_f2_interactive_table" not in st.session_state:
+        st.session_state["key_slider_total_price_f2_interactive_table"] = [
+            data["total_price"]["min"],
+            data["total_price"]["max"]
+        ]
+
+def reset_filters_f2_interactive_table(data: dict[list | bool | float]):
+
+    '''
+    Reset button to clear all applied filters
+    '''
+
+    # Toogles
+    st.session_state["key_toggle_additional_service_f2_interactive_table"] = data["additional_service"]["toggle_default"]
+    st.session_state["key_toggle_product_f2_interactive_table"] = data["product_price"]["toggle_default"]
+
+    # Multiselects
+    st.session_state["key_multiselect_category_f2_interactive_table"] = data["category"]["options"]
+
+    # Sliders
+    st.session_state["key_slider_total_price_f2_interactive_table"] = [
+            data["total_price"]["min"],
+            data["total_price"]["max"]
+        ]
+
 
 def initiate_session_state_f2():
 
@@ -34,7 +78,7 @@ def display_interactive_table_and_charts(df:pd.DataFrame) -> pd.DataFrame:
     '''
     - Uses @st.fragment
     - UI Function with widgets (2 multiselect + 2 sliders)
-    - Dynamic DF based on teh filtering
+    - Dynamic DF based on the filtering
     - Dysplaing charts
     '''
 
@@ -43,71 +87,189 @@ def display_interactive_table_and_charts(df:pd.DataFrame) -> pd.DataFrame:
     additional_services_options = sorted(df['additional_service'].dropna().unique().tolist())
 
 
-    # Multiselect filter - Category
-    st.write("")
+    data = {
+        "category": {
+            "options": category_options,
+            "selected": category_options
+        },
+        "additional_service": {
+            "toggle_default": False,
+            "options": additional_services_options,
+            "selected": additional_services_options,
+            "min": df["additional_service_price"].min(),
+            "max": df["additional_service_price"].max(),
+            "from": df["additional_service_price"].min(),
+            "to": df["additional_service_price"].max()
+        },
+        "product_price":{
+            "toggle_default": False,
+            "min": df["product_price"].min(),
+            "max": df["product_price"].max(),
+            "from": df["product_price"].min(),
+            "to": df["product_price"].max()
+        },
+        "total_price":{
+            "min": df["total_price"].min(),
+            "max": df["total_price"].max(),
+            "from": df["total_price"].min(),
+            "to": df["total_price"].max(),
+        }
+    }
 
+    # Session state  initiation
+    initiate_session_state_f2_interactive_table(data)
+
+
+    # Multiselect - Category
+    st.write("")
     category = st.multiselect(
         "Category",
         category_options,
-        default = category_options
+        key = "key_multiselect_category_f2_interactive_table"
     )  
+
+    data["category"]["selected"] = category
 
     multiselect_validation(category, "category")
 
-    min_price = df['product_price'].min()
-    max_price = df['product_price'].max()
 
- 
-    # Slider - price 
+    # Slider - Total price 
     st.write("")
 
-    from_price, to_price = st.slider(
-        "Product price",
-        min_value = min_price,
-        max_value = max_price,
-        value = [min_price, max_price],
-        step = 1.00
+    from_total_price, to_total_price = st.slider(
+        "Total price",
+        min_value = data["total_price"]["min"],
+        max_value = data["total_price"]["max"],
+        step = 1.00,
+        key="key_slider_total_price_f2_interactive_table"
     )
 
-    # Multiselect filter
-    st.write("")
+    data["total_price"]["from"] = from_total_price
+    data["total_price"]["to"] = to_total_price
+
+ 
+    # Toggle - Product
     st.write("")
 
-    additional_services = st.multiselect(
-        "Service",
-        additional_services_options,
-        default = additional_services_options
+    toggle_product = st.toggle(
+        "Product",
+        key="key_toggle_product_f2_interactive_table"
         )
 
-    multiselect_validation(additional_services,"service") 
+    if toggle_product:
+
+        # max_chars set based on XML Schema limit for the <product_name> element
+        search_text = st.text_input(
+            "Product",
+            label_visibility="collapsed",
+            placeholder="Type product name...",
+            max_chars=50,
+            live=True
+            ).strip()
 
 
-    # Slider
-    min_price_ads = df["additional_service_price"].min()
-    max_price_ads = df["additional_service_price"].max()
-    
-    st.write("")
+        st.write("")
 
-    from_price_ads, to_price_ads = st.slider(
-        "Service price",
-        min_value = min_price_ads,
-        max_value = max_price_ads,
-        value= [min_price_ads, max_price_ads],
-        step = 1.00
-    ) 
+        from_product_price, to_product_price = st.slider(
+            "Product price",
+            min_value = data["product_price"]["min"],
+            max_value = data["product_price"]["max"],
+            value = [
+                data["product_price"]["min"],
+                data["product_price"]["max"]
+            ],
+            step = 1.00,
+        )
+
+        # UI space, if toogle on
+        st.write("")
+
+        data["product_price"]["from"] = from_product_price
+        data["product_price"]["to"] = to_product_price
+
+
+
+    # Multiselect - Additional service
+    toggle_additional_service = st.toggle(
+        "Additional service",
+        key="key_toggle_additional_service_f2_interactive_table"
+        )
+
+    if toggle_additional_service:
+
+        additional_services = st.multiselect(
+            "Service",
+            additional_services_options,
+            default = additional_services_options,
+            label_visibility="collapsed"
+            )
+
+        data["additional_service"]["selected"] = additional_services
+
+        multiselect_validation(additional_services,"service") 
+
+
+        # Slider - price additional services  
+        st.write("")
+
+        from_price_ads, to_price_ads = st.slider(
+            "Service price",
+            min_value = data["additional_service"]["min"],
+            max_value = data["additional_service"]["max"],
+            value = [
+                data["additional_service"]["min"],
+                data["additional_service"]["max"]
+            ],
+            step = 1.00
+        ) 
+
+        data["additional_service"]["from"] = from_price_ads
+        data["additional_service"]["to"] = to_price_ads        
 
 
     df_filtered = df[
-        (df["category"].isin(category))
-        & ((df["product_price"] <= to_price) & (df["product_price"] >= from_price))
-        & (df["additional_service"].isin(additional_services))
-        & ((df["additional_service_price"] <= to_price_ads) & (df["additional_service_price"] >= from_price_ads))
+        (
+            df["category"].isin(data["category"]["selected"])
+        )
+        & (
+            (df["total_price"] <= data["total_price"]["to"])
+            & (df["total_price"] >= data["total_price"]["from"])
+        )
+        & (
+            (df["product_price"] <= data["product_price"]["to"]) 
+            & (df["product_price"] >= data["product_price"]["from"])
+        )
+        & (
+            df["additional_service"].isin(data["additional_service"]["selected"])
+        )
+        & (
+            (df["additional_service_price"] <= data["additional_service"]["to"])
+            & (df["additional_service_price"] >= data["additional_service"]["from"])
+        )
     ]
-        
+
+    if toggle_product and search_text:
+        df_filtered = df_filtered[df_filtered["product"].str.contains(search_text, case=False)]
+
+
 
     # DF adjustment prior data visualization
     df_filtered_styled: Styler = adjust_df(df_filtered)
     df_filtered_ui_names: pd.DataFrame = adjust_df(df_filtered, styling=False)
+
+    # Reset button
+    st.write("")
+    st.write("")
+
+    # Reset button 
+    st.button(
+        "Reset filters",
+        on_click = reset_filters_f2_interactive_table,
+        args=(data,),
+        width="stretch",
+        icon=UiConfigAndIcons.Buttons.reset,
+        key="key_reset_button_f2_interactive_table"
+        )
 
     # ===== UI =====
     st.write("")
