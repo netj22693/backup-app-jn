@@ -22,6 +22,10 @@ def initiate_session_state_f2_interactive_table(data: dict[list | bool | float])
     if "key_toggle_product_f2_interactive_table" not in st.session_state:
         st.session_state["key_toggle_product_f2_interactive_table"] = data["product_price"]["toggle_default"]
 
+    if "key_toggle_item_id_f2_interactive_table" not in st.session_state:
+        st.session_state["key_toggle_item_id_f2_interactive_table"] = data["item_id"]["toggle_default"]
+
+
     # Multiselect
     if "key_multiselect_category_f2_interactive_table" not in st.session_state:
         st.session_state["key_multiselect_category_f2_interactive_table"] = data["category"]["options"]
@@ -43,6 +47,7 @@ def reset_filters_f2_interactive_table(data: dict[list | bool | float]):
     # Toogles
     st.session_state["key_toggle_additional_service_f2_interactive_table"] = data["additional_service"]["toggle_default"]
     st.session_state["key_toggle_product_f2_interactive_table"] = data["product_price"]["toggle_default"]
+    st.session_state["key_toggle_item_id_f2_interactive_table"] = data["item_id"]["toggle_default"]
 
     # Multiselects
     st.session_state["key_multiselect_category_f2_interactive_table"] = data["category"]["options"]
@@ -82,11 +87,14 @@ def display_interactive_table_and_charts(df:pd.DataFrame) -> pd.DataFrame:
     - Dysplaing charts
     '''
 
+    # Creation of option lists
     category_options = sorted(df["category"].dropna().unique().tolist())
 
     additional_services_options = sorted(df['additional_service'].dropna().unique().tolist())
 
+    item_id_options = sorted(df["item_id"].tolist())
 
+    # UI data contract
     data = {
         "category": {
             "options": category_options,
@@ -113,6 +121,11 @@ def display_interactive_table_and_charts(df:pd.DataFrame) -> pd.DataFrame:
             "max": df["total_price"].max(),
             "from": df["total_price"].min(),
             "to": df["total_price"].max(),
+        },
+        "item_id": {
+            "toggle_default": False,
+            "options": item_id_options,
+            "selected": item_id_options
         }
     }
 
@@ -227,6 +240,27 @@ def display_interactive_table_and_charts(df:pd.DataFrame) -> pd.DataFrame:
         data["additional_service"]["to"] = to_price_ads        
 
 
+    # Toggle - Item ID
+    toggle_item_id = st.toggle(
+        "Item ID",
+        key="key_toggle_item_id_f2_interactive_table"
+        )
+
+    if toggle_item_id:
+
+        item_ids = st.multiselect(
+            "Item ID",
+            item_id_options,
+            default = item_id_options,
+            label_visibility="collapsed"
+            )
+
+        data["item_id"]["selected"] = item_ids
+
+        multiselect_validation(item_ids,"ID") 
+
+
+    # ===== Final filtering in the original DF =====
     df_filtered = df[
         (
             df["category"].isin(data["category"]["selected"])
@@ -249,7 +283,14 @@ def display_interactive_table_and_charts(df:pd.DataFrame) -> pd.DataFrame:
     ]
 
     if toggle_product and search_text:
-        df_filtered = df_filtered[df_filtered["product"].str.contains(search_text, case=False)]
+        df_filtered = df_filtered[
+            df_filtered["product"].str.contains(search_text, case=False)
+        ]
+
+    if toggle_item_id:
+        df_filtered = df_filtered[
+            df_filtered["item_id"].isin(data["item_id"]["selected"])
+        ]
 
 
 

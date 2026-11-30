@@ -60,7 +60,7 @@ DF_CONFIG = {
         "type": float       
     },
     "item_id": {
-        "df": "Item id",
+        "df": "Item ID",
         "type": int         
     },    
     "product": {

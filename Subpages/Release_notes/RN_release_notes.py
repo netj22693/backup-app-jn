@@ -49,6 +49,7 @@ def display_release_notes_expander_f1_f2():
         st.write("")
         st.write("""
         - F2:
+            - **v73.1** - Interactive UI - filtering based on item ID added  - 30-Nov-2026
             - **v73.0** - Interactive UI part reworked & filtering based on total product price and product name added  - 30-Nov-2026
             - **v72.9** - Improvement and unification of data contract between DFs, SQL and UI - 29-Nov-2026
             - **v72.8** - Change of execution logic & Code refactoring & UI refresh (highlighting incorrect data) - 27-Nov-2026
