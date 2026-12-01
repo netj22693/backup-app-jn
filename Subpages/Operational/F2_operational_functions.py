@@ -32,8 +32,8 @@ def data_validation(
 
         TEXT = f"""
         Not Passed
-        - **Total sum** in the XML invoice is: **{total_sum:.2f}** {currency}
-        - But **summary of prices** in detail lines is: **{sum_product_price:.2f}** {currency}
+        - **Total sum** in the XML invoice is: **{total_sum:,.2f}** {currency}
+        - But **summary of prices** in detail lines is: **{sum_product_price:,.2f}** {currency}
         """
 
         render_warning_info(TEXT)
@@ -62,8 +62,8 @@ def data_validation_services(
 
         TEXT = f"""
         Not Passed
-        - **Total sum SERVICES** in the XML invoice is: **{total_sum_services:.2f}** {currency}
-        - But **summary of prices** in detail lines is **{sum_services:.2f}** {currency}."""
+        - **Total sum SERVICES** in the XML invoice is: **{total_sum_services:,.2f}** {currency}
+        - But **summary of prices** in detail lines is **{sum_services:,.2f}** {currency}."""
 
         render_warning_info(TEXT)
  

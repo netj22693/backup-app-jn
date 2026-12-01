@@ -2,6 +2,10 @@
 
 # Description XML & XSD - xsd 
 xsd_structure = '''<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Version: V3 
+Created: 01-Dec-2026
+-->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" attributeFormDefault="unqualified">
 	<xs:element name="invoice">
 		<xs:complexType>
@@ -121,7 +125,14 @@ xsd_structure = '''<?xml version="1.0" encoding="UTF-8"?>
 								</xs:complexType>
 							</xs:element>
 						</xs:sequence>
-						<xs:attribute name="id" type="xs:integer" use="required"/>
+						<xs:attribute name="id" use="required">
+							<xs:simpleType>
+								<xs:restriction base="xs:positiveInteger">
+									<xs:minInclusive value="1"/>
+									<xs:maxInclusive value="30"/>
+								</xs:restriction>
+							</xs:simpleType>
+						</xs:attribute>
 					</xs:complexType>
 				</xs:element>
 			</xs:sequence>
@@ -935,8 +946,16 @@ xsd_structure_rules_detail = """
 </xs:element>
 
 
-<!-- Attribute @id is limited integer which has to be unique -->
-<xs:attribute name="id" type="xs:integer" use="required"/>
+<!-- Attribute @id is limited positiveInteger. Allowed numbers 1-30 only -->
+<!-- Constrain set: to have only unique numbers n the attributes per XML -->
+<xs:attribute name="id" use="required">
+	<xs:simpleType>
+		<xs:restriction base="xs:positiveInteger">
+			<xs:minInclusive value="1"/>
+			<xs:maxInclusive value="30"/>
+		</xs:restriction>
+	</xs:simpleType>
+</xs:attribute>
 
 <xs:unique name="unique_detail_id">
     <xs:selector xpath="detail"/>
