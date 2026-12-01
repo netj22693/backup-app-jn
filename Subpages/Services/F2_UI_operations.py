@@ -7,7 +7,7 @@ from Subpages.Dialog.APP_universal_dialog import display_download_complete_toast
 from Subpages.Operational.F2_operational_functions import adjust_df
 from Subpages.Universal.Charts import create_pie_chart, create_bar_chart
 from Subpages.Universal.Universal_functions import display_df_index_hidden
-
+from Subpages.Universal.UI_related_functions import validate_slider_max_boundery, create_boundery_value_for_slider
 
 def initiate_session_state_f2_interactive_table(data: dict[list | bool | float]):
 
@@ -78,7 +78,7 @@ def multiselect_validation(values: list, text: str):
 # ====== Main filtering logic Multiselects, Sliders, dynamic DF =======
 
 @st.fragment()
-def display_interactive_table_and_charts(df:pd.DataFrame) -> pd.DataFrame:
+def display_interactive_table_and_charts(df:pd.DataFrame, currency: str) -> pd.DataFrame:
 
     '''
     - Uses @st.fragment
@@ -88,11 +88,16 @@ def display_interactive_table_and_charts(df:pd.DataFrame) -> pd.DataFrame:
     '''
 
     # Creation of option lists
-    category_options = sorted(df["category"].dropna().unique().tolist())
+    category_options: list = sorted(df["category"].dropna().unique().tolist())
+    additional_services_options: list = sorted(df['additional_service'].dropna().unique().tolist())
 
-    additional_services_options = sorted(df['additional_service'].dropna().unique().tolist())
+    item_id_options: list = sorted(df["item_id"].tolist())
 
-    item_id_options = sorted(df["item_id"].tolist())
+    column_additional_service_price: pd.Series = df["additional_service_price"]
+    column_product_price: pd.Series = df["product_price"]
+    column_total_price: pd.Series = df["total_price"]
+
+    print(type(column_total_price))
 
     # UI data contract
     data = {
@@ -104,23 +109,23 @@ def display_interactive_table_and_charts(df:pd.DataFrame) -> pd.DataFrame:
             "toggle_default": False,
             "options": additional_services_options,
             "selected": additional_services_options,
-            "min": df["additional_service_price"].min(),
-            "max": df["additional_service_price"].max(),
-            "from": df["additional_service_price"].min(),
-            "to": df["additional_service_price"].max()
+            "min": create_boundery_value_for_slider(column_additional_service_price, "min"),
+            "max": create_boundery_value_for_slider(column_additional_service_price, "max"),
+            "from": column_additional_service_price.min(),
+            "to": column_additional_service_price.max()
         },
         "product_price":{
             "toggle_default": False,
-            "min": df["product_price"].min(),
-            "max": df["product_price"].max(),
-            "from": df["product_price"].min(),
-            "to": df["product_price"].max()
+            "min": create_boundery_value_for_slider(column_product_price.min(), "min"),
+            "max": create_boundery_value_for_slider(column_product_price.max(), "max"),
+            "from": column_product_price.min(),
+            "to": column_product_price.max()
         },
         "total_price":{
-            "min": df["total_price"].min(),
-            "max": df["total_price"].max(),
-            "from": df["total_price"].min(),
-            "to": df["total_price"].max(),
+            "min": create_boundery_value_for_slider(column_total_price, "min"),
+            "max": create_boundery_value_for_slider(column_total_price, "max"),
+            "from": column_total_price.min(),
+            "to": column_total_price.max(),
         },
         "item_id": {
             "toggle_default": False,
@@ -147,18 +152,27 @@ def display_interactive_table_and_charts(df:pd.DataFrame) -> pd.DataFrame:
 
 
     # Slider - Total price 
+    min_value = data["total_price"]["min"]
+    max_value = data["total_price"]["max"]
+
+    # UI
     st.write("")
 
     from_total_price, to_total_price = st.slider(
-        "Total price",
-        min_value = data["total_price"]["min"],
-        max_value = data["total_price"]["max"],
-        step = 1.00,
+        f"Total price ({currency})",
+        min_value = min_value,
+        max_value = max_value,
+        value = [
+            min_value,
+            max_value
+        ],
+        step = 1,
         key="key_slider_total_price_f2_interactive_table"
     )
 
+
     data["total_price"]["from"] = from_total_price
-    data["total_price"]["to"] = to_total_price
+    data["total_price"]["to"] = validate_slider_max_boundery(to_total_price, max_value)
 
  
     # Toggle - Product
@@ -183,22 +197,25 @@ def display_interactive_table_and_charts(df:pd.DataFrame) -> pd.DataFrame:
 
         st.write("")
 
+        min_value = data["product_price"]["min"]
+        max_value = data["product_price"]["max"]
+
         from_product_price, to_product_price = st.slider(
-            "Product price",
-            min_value = data["product_price"]["min"],
-            max_value = data["product_price"]["max"],
+            f"Product price ({currency})",
+            min_value = min_value,
+            max_value = max_value,
             value = [
-                data["product_price"]["min"],
-                data["product_price"]["max"]
+                min_value,
+                max_value
             ],
-            step = 1.00,
+            step = 1,
         )
 
         # UI space, if toogle on
         st.write("")
 
         data["product_price"]["from"] = from_product_price
-        data["product_price"]["to"] = to_product_price
+        data["product_price"]["to"] = validate_slider_max_boundery(to_product_price, max_value)
 
 
 
@@ -223,21 +240,25 @@ def display_interactive_table_and_charts(df:pd.DataFrame) -> pd.DataFrame:
 
 
         # Slider - price additional services  
+        min_value = data["additional_service"]["min"]
+        max_value = data["additional_service"]["max"]    
+        
+        # UI 
         st.write("")
 
         from_price_ads, to_price_ads = st.slider(
-            "Service price",
-            min_value = data["additional_service"]["min"],
-            max_value = data["additional_service"]["max"],
+            f"Service price ({currency})",
+            min_value = min_value,
+            max_value = max_value,
             value = [
-                data["additional_service"]["min"],
-                data["additional_service"]["max"]
+                min_value,
+                max_value
             ],
-            step = 1.00
+            step = 1
         ) 
 
         data["additional_service"]["from"] = from_price_ads
-        data["additional_service"]["to"] = to_price_ads        
+        data["additional_service"]["to"] = validate_slider_max_boundery(to_price_ads, max_value)       
 
 
     # Toggle - Item ID
@@ -321,7 +342,7 @@ def display_interactive_table_and_charts(df:pd.DataFrame) -> pd.DataFrame:
     icon_b = UiConfigAndIcons.UnifiedIcons.bar_chart
 
     tab1, tab2, tab3 = st.tabs([
-        f"{icon_t} Overview",
+        f"{icon_t} Overview ({currency})",
         f"{icon_p} Ratio - Product price",
         f"{icon_b} Product price"
     ])

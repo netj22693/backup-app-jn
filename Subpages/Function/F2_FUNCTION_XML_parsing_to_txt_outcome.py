@@ -651,7 +651,7 @@ if upload is not None:
     st.write("##### Interactive table and charts:")
 
     # The full filtering logic
-    display_interactive_table_and_charts(df_sql)
+    display_interactive_table_and_charts(df_sql, currency)
 
 
     ''
