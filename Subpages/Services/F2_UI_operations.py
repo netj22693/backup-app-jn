@@ -359,7 +359,7 @@ def display_interactive_table_and_charts(df:pd.DataFrame, currency: str) -> pd.D
     with tab1:
         display_df_index_hidden(df_filtered_styled)
 
-    if not df_filtered.empty:    
+    if not df_filtered_ui_names.empty:    
         with tab2:
             st.plotly_chart(
                 create_pie_chart(
