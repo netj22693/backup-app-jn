@@ -163,10 +163,6 @@ def display_interactive_table_and_charts(df:pd.DataFrame, currency: str) -> pd.D
             f"Total price ({currency})",
             min_value = min_value,
             max_value = max_value,
-            value = [
-                min_value,
-                max_value
-            ],
             step = 1,
             key="key_slider_total_price_f2_interactive_table"
         )
