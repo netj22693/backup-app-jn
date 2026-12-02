@@ -40,3 +40,17 @@ def create_boundery_value_for_slider(
 
         elif boundery == "max":
             return math.floor(data.max())
+
+def validate_slider_inputs(min_value: int, max_value: int) -> bool:
+
+    '''
+    - Slider to be displayed: bool
+    - Slider widget falls into error - it requires always to have min and max value inputs different
+    - This is simple conditional logic, returning, if the slider should be displayed (preventing from widget error)
+    '''
+
+    if max_value == 0 or (min_value == max_value):
+        return False
+
+    else:
+        return True

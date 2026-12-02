@@ -7,7 +7,7 @@ from Subpages.Dialog.APP_universal_dialog import display_download_complete_toast
 from Subpages.Operational.F2_operational_functions import adjust_df
 from Subpages.Universal.Charts import create_pie_chart, create_bar_chart
 from Subpages.Universal.Universal_functions import display_df_index_hidden
-from Subpages.Universal.UI_related_functions import validate_slider_max_boundery, create_boundery_value_for_slider
+from Subpages.Universal.UI_related_functions import validate_slider_max_boundery, create_boundery_value_for_slider, validate_slider_inputs
 
 def initiate_session_state_f2_interactive_table(data: dict[list | bool | float]):
 
@@ -97,7 +97,6 @@ def display_interactive_table_and_charts(df:pd.DataFrame, currency: str) -> pd.D
     column_product_price: pd.Series = df["product_price"]
     column_total_price: pd.Series = df["total_price"]
 
-    print(type(column_total_price))
 
     # UI data contract
     data = {
@@ -154,25 +153,27 @@ def display_interactive_table_and_charts(df:pd.DataFrame, currency: str) -> pd.D
     # Slider - Total price 
     min_value = data["total_price"]["min"]
     max_value = data["total_price"]["max"]
+    slider_available: bool = validate_slider_inputs(min_value, max_value)
 
-    # UI
-    st.write("")
+    if slider_available:
+        # UI
+        st.write("")
 
-    from_total_price, to_total_price = st.slider(
-        f"Total price ({currency})",
-        min_value = min_value,
-        max_value = max_value,
-        value = [
-            min_value,
-            max_value
-        ],
-        step = 1,
-        key="key_slider_total_price_f2_interactive_table"
-    )
+        from_total_price, to_total_price = st.slider(
+            f"Total price ({currency})",
+            min_value = min_value,
+            max_value = max_value,
+            value = [
+                min_value,
+                max_value
+            ],
+            step = 1,
+            key="key_slider_total_price_f2_interactive_table"
+        )
 
 
-    data["total_price"]["from"] = from_total_price
-    data["total_price"]["to"] = validate_slider_max_boundery(to_total_price, max_value)
+        data["total_price"]["from"] = from_total_price
+        data["total_price"]["to"] = validate_slider_max_boundery(to_total_price, max_value)
 
  
     # Toggle - Product
@@ -194,28 +195,31 @@ def display_interactive_table_and_charts(df:pd.DataFrame, currency: str) -> pd.D
             live=True
             ).strip()
 
-
-        st.write("")
-
-        min_value = data["product_price"]["min"]
-        max_value = data["product_price"]["max"]
-
-        from_product_price, to_product_price = st.slider(
-            f"Product price ({currency})",
-            min_value = min_value,
-            max_value = max_value,
-            value = [
-                min_value,
-                max_value
-            ],
-            step = 1,
-        )
-
         # UI space, if toogle on
         st.write("")
 
-        data["product_price"]["from"] = from_product_price
-        data["product_price"]["to"] = validate_slider_max_boundery(to_product_price, max_value)
+        # Slider - Product price
+        min_value = data["product_price"]["min"]
+        max_value = data["product_price"]["max"]
+        slider_available: bool = validate_slider_inputs(min_value, max_value)
+
+        if slider_available:
+            from_product_price, to_product_price = st.slider(
+                f"Product price ({currency})",
+                min_value = min_value,
+                max_value = max_value,
+                value = [
+                    min_value,
+                    max_value
+                ],
+                step = 1,
+            )
+
+            # UI space, if slider on
+            st.write("")
+
+            data["product_price"]["from"] = from_product_price
+            data["product_price"]["to"] = validate_slider_max_boundery(to_product_price, max_value)
 
 
 
@@ -237,28 +241,33 @@ def display_interactive_table_and_charts(df:pd.DataFrame, currency: str) -> pd.D
         data["additional_service"]["selected"] = additional_services
 
         multiselect_validation(additional_services,"service") 
-
-
-        # Slider - price additional services  
-        min_value = data["additional_service"]["min"]
-        max_value = data["additional_service"]["max"]    
+ 
         
         # UI 
         st.write("")
 
-        from_price_ads, to_price_ads = st.slider(
-            f"Service price ({currency})",
-            min_value = min_value,
-            max_value = max_value,
-            value = [
-                min_value,
-                max_value
-            ],
-            step = 1
-        ) 
+        # Slider - price additional services  
+        min_value = data["additional_service"]["min"]
+        max_value = data["additional_service"]["max"]  
+        slider_available: bool = validate_slider_inputs(min_value, max_value)
 
-        data["additional_service"]["from"] = from_price_ads
-        data["additional_service"]["to"] = validate_slider_max_boundery(to_price_ads, max_value)       
+        if slider_available:
+            from_price_ads, to_price_ads = st.slider(
+                f"Service price ({currency})",
+                min_value = min_value,
+                max_value = max_value,
+                value = [
+                    min_value,
+                    max_value
+                ],
+                step = 1
+            ) 
+        
+            # UI space, if slider on
+            st.write("")
+
+            data["additional_service"]["from"] = from_price_ads
+            data["additional_service"]["to"] = validate_slider_max_boundery(to_price_ads, max_value)       
 
 
     # Toggle - Item ID
