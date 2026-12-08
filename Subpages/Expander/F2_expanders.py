@@ -53,19 +53,22 @@ def show_expander_help():
 def show_expander_help_validation_process():
     
     st.write("""
-    - If validation **not passed**
-    - Not matching **sum of values** in detail
-    - The dashbords bellow are **impacted**
-    - More info:
+    - Validation if **sum of detail** line values **equals to** value in **header**
+    - Some calculations & analytics dashboards bellow are based on header value and some on detail values
+    - Important to have the two XML segments in sync or **display warning**
     """)
 
-    st.write("")
+    st.write("""
+    - More info about the XML design and principle:
+    """)
+
+
     render_link_button(
         label = "XML Schema description",
         url= Assets.Links.App.f2_xml_xsd          
     )
 
-    st.image("Pictures/Function_2/F2_validation_xml.png")
+    st.image("Pictures/Function_1/F2_validation_help.svg")
 
 
 # ==== XSD not passed ====

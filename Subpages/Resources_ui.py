@@ -70,11 +70,13 @@ class UiConfigAndIcons:
     class Toasts:
         success = BaseIcons.success
         warning = BaseIcons.warning
+        info = BaseIcons.info
 
         # Time to keep the toast visible - duration in seconds
         duration = {
             "standard_notification" : 10, # Standard short notification
-            "important_notification" : 25  # Function execution context
+            "important_notification" : 25,  # Function execution context
+            "read_and_find": 60    # To give enough time to read and eventually find on UI 
         }
 
     class Expanders:

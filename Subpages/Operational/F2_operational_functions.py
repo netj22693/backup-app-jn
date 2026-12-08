@@ -1,11 +1,17 @@
 import time
 import pandas as pd
 import pandasql as ps
+import streamlit as st
+from datetime import datetime
 from pandas.io.formats.style import Styler
 from xml.etree.ElementTree import Element
 from Subpages.Resources_ui_objects import render_success_info, render_warning_info
-from Subpages.Data.F2_input_data import DF_CONFIG
+from Subpages.Data.F2_input_data import DF_CONFIG, F2_MAPPING_XML_TO_UI, F2_TRANSPORT_COMPANY_CONFIG
 
+
+# ======= Small helper functions =======
+def create_multiselect_options(df: pd.DataFrame, column_name: str) -> list:
+    return sorted(df[column_name].dropna().unique().tolist())
 
 # ======= SQL to DF ======
 def run_sql_query_df(sql_query, df):
@@ -19,62 +25,220 @@ def run_sql_query_df(sql_query, df):
     return result
 
 
-# ======= Data validation -> displays on UI ======
-def data_validation(
-        total_sum: float,
-        sum_product_price: float,
-        currency: str
-        ) -> tuple[str, bool]:
+# ======= Data validation ======
+def input_data_validation(
+    header: float,
+    detail: float,
+    currency: str,
+    services: bool, 
+    vat_excluded: bool,
+    ) -> dict[str, bool | str]:
 
-    result = total_sum - sum_product_price
-    
+    '''
+    - Input float always 2 decimals that is set in XSD
+    - round() - easy workaround
+    - Float sometimes does from 100.23 -> 10.2222249 and then the validation fails, even if data input is ok
+    '''
+
+    # Text adjustment
+    vat, vat_2 = (
+        ("VAT excluded :material/remove_circle: - ", " - VAT excluded")
+        if vat_excluded
+        else ("VAT included :material/add_circle: - ", "")
+    )
+
+    services = (
+        " services"
+        if services
+        else ""
+    )
+
+    # Validation
+    result = round(header, 2) - round(detail, 2)
+
     if result != 0:
 
         TEXT = f"""
-        Not Passed
-        - **Total sum** in the XML invoice is: **{total_sum:,.2f}** {currency}
-        - But **summary of prices** in detail lines is: **{sum_product_price:,.2f}** {currency}
+        {vat}Not Passed
+        - Header: **{header:,.2f}** {currency}
+        - Detail: **{detail:,.2f}** {currency}
         """
 
-        render_warning_info(TEXT)
-
-        # This string is NOT app state but str/text to appear in the .txt doc
-        return "Sum total - Not passed ⚠︎", False
-
+        return {
+            "passed": False,
+            "app_text": TEXT,
+            "outcome_text": f"Sum total{services}{vat_2} - Not passed ⚠︎"
+        }
 
     else:
-        render_success_info("Passed")
-
-        # This string is NOT app state but str/text to appear in the .txt doc
-        return "Sum total - Passed", True
-
-
-def data_validation_services(
-        total_sum_services: float,
-        sum_services: float,
-        currency: str
-        ) -> tuple[str, bool]:
-
-    result = total_sum_services - sum_services
-
-   
-    if result != 0:
-
         TEXT = f"""
-        Not Passed
-        - **Total sum SERVICES** in the XML invoice is: **{total_sum_services:,.2f}** {currency}
-        - But **summary of prices** in detail lines is **{sum_services:,.2f}** {currency}."""
+        {vat}Passed
+        """
 
-        render_warning_info(TEXT)
- 
-        # This string is NOT app state but str/text to appear in the .txt doc
-        return ("Services - Not passed ⚠︎"), False
+        return {
+            "passed": True,
+            "app_text": TEXT,
+            "outcome_text": f"Sum total{services}{vat_2} - Passed"
+        }
+
+
+def display_validation_result_on_ui(data: dict):
+
+    result = data["passed"]
+    text = data["app_text"]
+
+    if result:
+        render_success_info(text)
+    else:
+        render_warning_info(text)
+
+
+def validate_country_vat_number(data: dict) -> bool:
+
+    '''
+    - Result is input for function triggering toast notification
+    '''
+
+    vat_country_code = data["vat_number"][0:2]
+
+    if vat_country_code == data["country_code"]:
+        return {
+            "passed": True, 
+            "warning": ""
+        }
 
     else:
-        render_success_info("Passed")
+        return{
+            "passed": False, 
+            "warning": ":orange-badge[:material/warning:]"
+        }
 
-        # This string is NOT app state but str/text to appear in the .txt doc
-        return "Services - Passed", True
+
+    
+def validate_rating_score(data: dict) -> dict:
+
+    '''
+    - Result is input for function triggering toast notification
+    '''
+
+    item_id_list: list[int] = data["list"]["attribute"]["id"]
+    score_list: list[float] = data["list"]["attribute"]["rating_score"]
+    count_list: list[float] = list(map(float, data["list"]["attribute"]["rating_count"]))
+
+    result = {}
+
+    for score, count, item_id  in zip(score_list, count_list, item_id_list):
+        if count == 0.00 and score > 0.00:
+            result[item_id] = {
+                "score": score, 
+                "count": count
+            }
+
+    if result:
+        result["number_of_items"] = len(result) 
+        result["passed"] = False
+        return result
+
+    else:
+        result["passed"] = True
+        return result
+
+
+def validate_payment_status(data: dict) -> dict:
+
+    '''
+    - Function validating and creating config dictionary for UI based on result of the business logic
+
+    - The Result is input for function triggering toast notification & UI displazing icon
+    '''
+
+    # Preparation of variables
+    invoice_created: datetime = data["timestamp"]["original"]
+    payment_status: str = data["payment_status"]
+    to_be_paid_till = data["to_be_paid_till"]
+
+
+    if to_be_paid_till is not None:
+        to_be_paid_till: datetime = to_be_paid_till["original"]
+
+
+    # Business logic
+    if payment_status == "Paid":
+        if to_be_paid_till is None:
+            result =  "PAID_OK"
+            warning_icon = False
+
+        else:
+            if to_be_paid_till < invoice_created:      
+                result = "PAID_BUT_PAYMENT_DAY_PROVIDED_OK"
+                warning_icon = False
+
+            elif  to_be_paid_till > invoice_created:
+                result = "PAID_BUT_PAYMENT_DAY_PROVIDED_IN_FUTURE"
+                warning_icon = True
+
+    elif payment_status == "Pending":
+        if to_be_paid_till is not None:
+            if to_be_paid_till > invoice_created:
+                result = "PENDING_OK"
+                warning_icon = False
+
+            else:
+                result = "PENDING_PAYMENT_DAY_NOT_VALID"
+                warning_icon = True
+
+        elif to_be_paid_till is None:
+            result = "PENDING_MISSING_PAYMENT_DAY"
+            warning_icon = True
+
+    else:
+        raise ValueError (f"Condition for payment status: {payment_status} not defined.")
+
+    return {
+        "payment_status": payment_status,
+        "validation_result": result,
+        "warning_icon": warning_icon,
+        "badge": ":orange-badge[:material/warning:]"
+    }
+
+
+
+def validate_sum_vat_and_without_vat(
+        vat_included: float,
+        vat_excluded: float,
+        what_clarify: str,
+        xml_level: str
+        ) -> dict:
+
+
+    result_dict = {
+        "passed": True,
+        "text": None
+    }
+
+    # In case specifically no <additional_services> at all (allowed in XSD 0.00)
+    # *(For <product> this condition never to happen - XSD allows 0.01 minimum)
+    if vat_included == 0 and vat_included == 0:
+        return result_dict
+
+
+    result = vat_included - vat_excluded
+
+    if result > 0:
+        return result_dict
+
+    else:
+        if result < 0:
+            interpretation = "higher"
+    
+        else:
+            interpretation = "equals"
+
+
+        result_dict["passed"] = False
+        result_dict["text"] = f"XML **{xml_level}** - Total sum of **{what_clarify}** VAT excluded value **{interpretation}** to VAT included"
+       
+    return result_dict
 
 
 # ======= Logic of F2 warning UI info ======
@@ -107,10 +271,8 @@ def display_warning_f2(
     text_config: dict[str, str] | None = None
     ):
 
-
     if text_config is None:
         text_config = {}
-
 
     warning_text = {}
 
@@ -129,6 +291,28 @@ def display_warning_f2(
 
     return badge, warning_text, result
 
+
+# ===== Data mapping / config functions =====
+
+def get_transport_company_config(name: str) -> dict:
+    return F2_TRANSPORT_COMPANY_CONFIG.get(name.lower())
+
+
+def f2_mapping_xml_to_ui(data: str | list[str], mapping_element: str) -> str | list:
+
+    no_match = "Mapping value not found"
+
+    if type(data) is str:
+        return F2_MAPPING_XML_TO_UI[mapping_element].get(data, no_match)
+
+    else: 
+        mapped = []
+        for item in data:
+            new = F2_MAPPING_XML_TO_UI[mapping_element].get(item, no_match)
+            mapped.append(new)
+
+        return mapped
+
 # ======= Functions for parsing - SPECIFIC FOR FUNCTION 2 ======
 '''
 - These parsing functions are specifically tailored for needs of F2
@@ -136,68 +320,63 @@ def display_warning_f2(
 '''
 
 
-def f2_xml_data_parsing_find_including_additional_services(
-        root: Element,
-        findall_value: str,
-        find_value: str,
-        condition_type: str,
-        find_value_after_condition: str,
-        find_value_if_not_none: str
-        ) -> float:
+def f2_xml_data_parsing_additional_service_price_based_on_category(root: Element, expected_category: str) -> float:
 
     '''
-    - Parsing function specifically tailored for needs of F2
-    - NOT to be reused anywhere else
+    - Parsing mechanism for specific <category>
+    - Based on MANDATORY elements
+    - Appending values if additional service <type> is not 'None' -> the list outcome is not reflecting number of <detail> segments in the XML
     '''
 
-    b = []
-    for a in root.findall(findall_value):
-        condition = a.find(find_value).text
-        if condition == condition_type:
-            # This 'None' condition follows the rule to parse data from <additional_service> element specifically <additional_service>/<service_price> only in case that <additional_service>/<service> is NOT 'None
-            item = a.find(find_value_after_condition).text
-            if item != 'None':
-                item_2 = a.find(find_value_if_not_none).text
-                b.append(item_2)
+    values = []
+    for element in root.findall('detail'):
+        category = element.find('category').text                       
 
-    # Change of type from STR to FLOAT (xml has STR)
-    b = list(map(float, b))
+        if category == expected_category:
+            service = element.find("additional_service/type").text
 
-    # Sum of the values in the list - Note: '0.0' is start value for case that there is None returned like [] empty list
-    b = sum(b, 0.0)
+            if service != 'None':
+                service_price = element.find("additional_service/price/vat_included").text
+                values.append(float(service_price))
 
-    return b
+    # Sum of the values in the list 
+    # Note: '0.0' is start value for case that there is None returned like [] empty list
+    values = sum(values, 0.0)
 
-def f2_xml_data_parsing_find_conditional_with_none_condition(
-        root: Element,
-        findall_value: str,
-        find_value: str
-        ) -> float:
+    return values
+
+
+def f2_xml_data_parsing_additional_service_price(root: Element, vat_included: bool = True) -> float:
 
     '''
-    - Parsing function specifically tailored for needs of F2
-    - NOT to be reused anywhere else
+    - F2 specific XML parser
+    - Based on MANDATORY element <additional_service> and MANDATORY sub-elements
+    - Having controling mechanism to prevent parsing price value in case of <xs:enumeration value="None"/> in the XML
     '''
 
-    c = []
-    for a in root.findall(findall_value):
-        condition = a.find(find_value).text
+    if vat_included:
+        price_path = 'price/vat_included'
+    else:
+        price_path = 'price/vat_excluded'
 
-        # v5.3 - extended logic
-        if condition in ['extended warranty','insurance']:
-            b = a.find('additional_service/service_price').text
-            c.append(b)
+
+    values = []
+    for element in root.findall('detail/additional_service'):
+        condition_value = element.find("type").text
+
+        if condition_value in ['ExtendedWarranty','Insurance']:
+            found = element.find(price_path).text
+            values.append(float(found))
         
-        # v5.3 - specifically this part is important to not parse value in case that <service_type> 'None' but <service_price> 999.99 (with value) -> this is the anti-pattern which this mechanism prevents -> 
-        # if 'None' it ignors a value but always appends 0.00 to this list
-        elif condition == 'None':
-            c.append(0.00)
+        # Hardcoded 0.00 value. To prevent to parse price from the XML (if exists) for None service. It is a logical nonsense.
+        elif condition_value == 'None':
+            values.append(0.00)
         
-        # Note: XSD definition allows only the 'value' from upper conditions, if different, such XML should not pass validation to the parsing step at all
+        # XML Schema as data contract
         else:
-            print("Data parsing issue: This should have been stopped by XSD")
+            raise ValueError("Undefined condition in XML parser.")
 
-    return c
+    return values
 
 
 # ======= DF styling ======
@@ -237,6 +416,21 @@ def adjust_df(df: pd.DataFrame, styling: bool = True) -> pd.DataFrame | Styler:
         return df_renamed.style.format(format_columns)
 
 
+def display_df_exclude_hidden_columns(df_styled: Styler, config: dict, selected_key):
+
+    columns_to_hide = {}
+
+    for value in config.values():
+        if value.get("hide", {}).get(selected_key, False):
+            columns_to_hide[value["df"]] = None
+        
+    st.dataframe(
+        df_styled,
+        hide_index = True,
+        column_config = columns_to_hide
+        )
+
+   
 # ======= UTC time ======
 def get_utc_time_custom_string() -> str:
 

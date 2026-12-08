@@ -1,6 +1,6 @@
 import streamlit as st
 from Subpages.Dialog.APP_universal_dialog import display_download_complete_toast
-from Subpages.Data.F1_F2_xml_structures import xsd_structure, xsd_structure_rules_detail, xsd_structure_rules_header
+from Subpages.Data.F1_F2_xml_structures import xsd_structure_rules_detail, xsd_structure_rules_header, XML_SCHEMA
 from Subpages.Resources import Assets
 from Subpages.Resources_ui import UiConfigAndIcons
 from Subpages.Resources_ui_objects import render_previous_page, render_function_page
@@ -9,6 +9,9 @@ from Subpages.Resources_ui_objects import render_previous_page, render_function_
 # ========================== Screen ============================
 st.write("# XML Schema")
 ''
+''
+st.info("This section **will be updated** accordingly to new XML structure. This one is **obsolete and not valid anymore** .")
+
 ''
 st.write(
 """
@@ -84,7 +87,7 @@ with st.expander(
     "XML Schema - **full**",
     icon= UiConfigAndIcons.Expanders.code_structure
     ):
-	    st.code(xsd_structure, language= 'xml', line_numbers=True, height=400)
+	    st.code(XML_SCHEMA, language= 'xml', line_numbers=True, height=400)
 
 
 st.write("------")
@@ -205,8 +208,8 @@ st.write("##### Download of the XML Schema:")
 st.write("- Format .xsd")
 if st.download_button(
     "Download",
-    data = xsd_structure,
-    file_name="XML_Schema_for_functions_1_and_2.xsd",
+    data = XML_SCHEMA,
+    file_name="XML_Schema_F2.xsd",
     icon= UiConfigAndIcons.Buttons.download
     ):
         display_download_complete_toast()
@@ -216,8 +219,8 @@ if st.download_button(
 st.write("- Format .txt")  
 if st.download_button(
     "Download",
-    data = xsd_structure,
-    file_name="XML_Schema_for_functions_1_and_2.txt",
+    data = XML_SCHEMA,
+    file_name="XML_Schema_F2.txt",
     icon=  UiConfigAndIcons.Buttons.download
     ):
         display_download_complete_toast()

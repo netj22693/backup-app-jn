@@ -62,6 +62,13 @@ def display_df_index_hidden(df: pd.DataFrame):
 
 
 # ===== Dictionary operations =====
+def get_key_based_on_value(data: dict, searched_value: str) -> str:
+
+    for key, value in data.items():
+        if value == searched_value:
+            return key
+
+        
 def extract_keys_from_dict_and_adjust(
         data: dict,
         operation: Literal["capitalize", "upper"] | None = None,
@@ -84,3 +91,8 @@ def extract_keys_from_dict_and_adjust(
 
 def format_integer_number(value: int | float) -> str:
     return f"{value:,.0f}".replace(",", " ")
+
+
+# ===== STR list =====
+def strip_strings_in_list(data: list[str]) -> list[str]:
+    return [item.strip() for item in data]

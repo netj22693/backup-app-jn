@@ -3,8 +3,14 @@ from Subpages.Resources import Assets
 from Subpages.Resources_ui import UiConfigAndIcons
 from Subpages.Resources_ui_objects import render_previous_page, render_function_page
 from Subpages.Dialog.APP_universal_dialog import display_download_complete_toast
-from Subpages.Expander.F1_expanders import display_expander_pair_xml_xsd
-from Subpages.Data.F1_F2_xml_structures import xml_data_euro, xml_data_koruna, xml_data_usdollar, xml_empty_template
+from Subpages.Data.F1_F2_xml_structures import XML_SCENARIO_1, XML_SCENARIO_2, XML_SCENARIO_3
+
+# ===== Config variables =====
+SPACE = "&nbsp;&nbsp;"
+HAPPY = "green"
+UNHAPPY = "yellow"
+NEUTRAL = "blue"
+INFO = "grey"
 
 
 # ======================== Screen part ==================================
@@ -12,98 +18,75 @@ from Subpages.Data.F1_F2_xml_structures import xml_data_euro, xml_data_koruna, x
 st.write("# XML download")
 ''
 ''
-st.write(
-'''
-- Here you can **download XMLs** which can be used for parsing in **Function 2**:
-
-    1) Predefind file - **sum matches** - **euro - €** - 15 detail lines
-    2) Predefind file - **sum matches** - **koruna - Kč** - 12 detail lines
-    3) Predefind file - sum does **not** match - **US dollar - $** - 15 detail lines
-    4) XML Template
-'''
-)
+st.write("- **Download of XMLs** to be used for parsing in **Function 2**")
 ''
+
 st.write("""
-- The XMLs **can be customized**
-- The XMLs are limited to **30 detail lines** (Set as XSD rule)
-- The customization needs to **fit into predefined XML Schema/XSD rules**
+- Various types of **Happy** and **Unhappy** scenarios
+- The XMLs can be **customized** further (but needs to follow the XML Schema)
 """)
 
 ''
 ''
-''
-tab1, tab2, tab3, tab4 = st.tabs([
-    "1. Euro",
-	"2. Koruna",
-	"3. US dollar",
-	"4. XML Template"
+tab1, tab2, tab3 = st.tabs([
+    "1. Scenario",
+	"2. Scenario",
+	"3. Scenario"
 ])
 
 # Option 1
 with tab1:
     ''
-    st.write("""
-    - Currency: **euro - €**
-    - Lines in detail segment: **15**
-    - <total_sum> value **matches** sum of <price_amount> values in detail segment
-    - <total_sum_services> **matches** sum of <service_price> in detail segment
+    st.write(f"""
+    - Overview:{SPACE}:{INFO}-badge[EUR €]{SPACE}:{INFO}-badge[Items: 18]{SPACE}:{INFO}-badge[Packeta / Zásilkovna]{SPACE}:{INFO}-badge[DE]{SPACE}:{HAPPY}-badge[Invoice: Paid]
+    - Validation:{SPACE}:{HAPPY}-badge[Products]{SPACE}:{HAPPY}-badge[Additional services]{SPACE}:{HAPPY}-badge[Prices with VAT > without VAT]{SPACE}:{HAPPY}-badge[VAT number]  
     """)
 
     ''
     ''
-    '''
-    -> Validation step in the application will be passed
-    '''
-    ''
-    ''
-    st.image("Pictures/V2_pictures/XML download - scenario 1_3.png")
+    st.image("Pictures/Function_1/F1_S1_screen.svg")
+
     ''
     ''
     with st.expander(
         "Show XML structure - code",
         icon=UiConfigAndIcons.Expanders.code_structure
         ):
-        st.code(xml_data_euro, language= 'xml', line_numbers=True, height=700)
+        st.code(XML_SCENARIO_1, language= 'xml', line_numbers=True, height=700)
 
     if st.download_button(
-        "Download",data = xml_data_euro,
-        file_name="XML_euro_sum_matching.xml",
+        "Download",
+        data = XML_SCENARIO_1,
+        file_name="F2_XML_Scenario_1.xml",
         icon=UiConfigAndIcons.Buttons.download
         ):
         display_download_complete_toast()
 
 
-
 # Option 2
 with tab2:
     ''
-    st.write("""
-    - Currency: **Koruna - Kč**
-    - Lines in detail segment: **12**
-    - <total_sum> value **matches** sum of <price_amount> values in detail segment
-    - <total_sum_services> **matches** sum of <service_price> in detail segment
+    st.write(f"""
+    - Overview:{SPACE}:{INFO}-badge[EUR €]{SPACE}:{INFO}-badge[Items: 19]{SPACE}:{INFO}-badge[DHL]{SPACE}:{INFO}-badge[DE]{SPACE}:{HAPPY}-badge[Invoice: Paid]
+    - Validation:{SPACE}:{HAPPY}-badge[Products]{SPACE}:{HAPPY}-badge[Additional services]{SPACE}:{HAPPY}-badge[Prices with VAT > without VAT]{SPACE}:{UNHAPPY}-badge[VAT number]  
     """)
 
     ''
     ''
-    '''
-    -> Validation step in the application will be passed
-    '''
-    ''
-    ''
-    st.image("Pictures/V2_pictures/XML download - scenario 2_2.png")
+    st.image("Pictures/Function_1/F1_S2_screen.svg")
+
     ''
     ''
     with st.expander(
         "Show XML structure - code",
         icon=UiConfigAndIcons.Expanders.code_structure
         ):
-        st.code(xml_data_koruna, language= 'xml', line_numbers=True, height=700)
-        
+        st.code(XML_SCENARIO_2, language= 'xml', line_numbers=True, height=700)
+
     if st.download_button(
         "Download",
-        data = xml_data_koruna,
-        file_name="XML_koruna_sum_matching.xml",
+        data = XML_SCENARIO_2,
+        file_name="F2_XML_Scenario_2.xml",
         icon=UiConfigAndIcons.Buttons.download
         ):
         display_download_complete_toast()
@@ -112,72 +95,27 @@ with tab2:
 # Option 3
 with tab3:
     ''
-    st.write("""
-    - Currency: **US dollar - $**
-    - Lines in detail segment: **15**
-    - <total_sum> value does **NOT** match sum of <price_amount> values in detail segment
-    - <total_sum_services> does **NOT** match sum of <service_price> in detail segment
+    st.write(f"""
+    - Overview:{SPACE}:{INFO}-badge[CZK Kč]{SPACE}:{INFO}-badge[Items: 25]{SPACE}:{INFO}-badge[FedEx]{SPACE}:{INFO}-badge[CZ]{SPACE}:{NEUTRAL}-badge[Invoice: Pending]
+    - Validation:{SPACE}:{HAPPY}-badge[Products]{SPACE}:{UNHAPPY}-badge[Additional services]{SPACE}:{HAPPY}-badge[Prices with VAT > without VAT]{SPACE}:{UNHAPPY}-badge[VAT number]  
     """)
 
     ''
     ''
-    '''
-    -> Validation step in the application will show this inconsistency of numbers
-    '''
-    ''
-    ''
-    st.image("Pictures/V2_pictures/XML download - scenario 3_2.png")
+    st.image("Pictures/Function_1/F1_S3_screen.svg")
+
     ''
     ''
     with st.expander(
         "Show XML structure - code",
         icon=UiConfigAndIcons.Expanders.code_structure
         ):
-        st.code(xml_data_usdollar, language= 'xml', line_numbers=True, height=700)
-        
+        st.code(XML_SCENARIO_3, language= 'xml', line_numbers=True, height=700)
+
     if st.download_button(
         "Download",
-        data=xml_data_usdollar,
-        file_name="XML_usdollar_sum_not matching.xml",
-        icon=UiConfigAndIcons.Buttons.download
-        ):
-        display_download_complete_toast()
-
-
-
-# Option 4
-with tab4:
-    ''
-    st.write("""
-    - Empty template
-    - Lines in detail segment: **12** 
-    - Data to be fulfilled manually
-    """)
-
-    '''
-    - **(!) It is recommended: Once the XML is fullfiled, pair it and validate it against XSD. It will help to make sure that the XML will be processed throught the application and will not fail due to data quality issue**
-    '''
-    '''
-    - *XSD - can be downloaded from the page Functions 1 and 2 "Description - XSD, XML Schema"*
-    '''
-    ''
-    display_expander_pair_xml_xsd()
-    ''
-    ''
-    ''
-    st.image("Pictures/V2_pictures/XML download - scenario 4.png")
-    ''
-    ''
-    with st.expander(
-        "Show XML structure - code",
-        icon=UiConfigAndIcons.Expanders.code_structure
-        ):
-        st.code(xml_empty_template, language= 'xml', line_numbers=True, height=700)
-        
-    if st.download_button(
-        "Download",
-        data = xml_empty_template,
-        file_name="XML_empty_template.xml",
+        data = XML_SCENARIO_3,
+        file_name="F2_XML_Scenario_3.xml",
         icon=UiConfigAndIcons.Buttons.download
         ):
         display_download_complete_toast()

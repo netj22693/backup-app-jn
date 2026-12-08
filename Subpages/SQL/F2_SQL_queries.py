@@ -63,6 +63,7 @@ class Sql2:
         query = f"""
         SELECT
             item_id,
+            brand,
             product,
             product_price + additional_service_price  as "total_price",
             product_price, 
@@ -72,10 +73,20 @@ class Sql2:
 
         FROM
             data_table_sql
-
+        
+        WHERE 
+            total_price = (
+                SELECT
+                   product_price + additional_service_price  as "total_price"
+                FROM
+                    data_table_sql
+                ORDER BY
+                    total_price {boundary_condition}
+                LIMIT 1           
+            )
+        
         ORDER BY
-            total_price {boundary_condition}
-        LIMIT 1
+            item_id
         """
 
         return query
@@ -86,7 +97,9 @@ class Sql2:
             ) -> str:
 
         '''
-        - Item with the most expensive (max) or cheapest (min) additional service based on additiona_service_price
+        - Item(s) with the most expensive (max) or the cheapest (min) additional service
+        - SELECT in SELECT used to determin the boundary value and then apply it on the table
+        - Returns: All items which has the min/max additional service price 
         '''
 
         if boundary not in {"min","max"} or service not in {"Extended warranty","Insurance"}:
@@ -101,6 +114,7 @@ class Sql2:
         query = f"""
         SELECT
             item_id,
+            brand,
             product,
             product_price + additional_service_price  as "total_price",
             product_price, 
@@ -111,9 +125,21 @@ class Sql2:
             data_table_sql
         WHERE
             additional_service = '{service}'
+            AND  
+            additional_service_price = (
+                SELECT 
+                    additional_service_price
+                FROM 
+                    data_table_sql
+                WHERE
+                    additional_service = '{service}'
+                ORDER BY 
+                    additional_service_price {boundary_condition}
+                LIMIT 1
+            )
+            
         ORDER BY
-            additional_service_price {boundary_condition}
-        LIMIT 1
+            item_id
         """
 
         return query

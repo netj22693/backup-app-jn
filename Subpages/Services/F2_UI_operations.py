@@ -1,12 +1,13 @@
 import streamlit as st
 import pandas as pd
 from pandas.io.formats.style import Styler
+from Subpages.Data.F2_input_data import F2_SEGMENT_OPTIONS, DF_CONFIG
+from Subpages.Universal.Universal_functions import get_key_based_on_value
 from Subpages.Resources_ui import UiConfigAndIcons
 from Subpages.Resources_ui_objects import render_warning_info
 from Subpages.Dialog.APP_universal_dialog import display_download_complete_toast
-from Subpages.Operational.F2_operational_functions import adjust_df
+from Subpages.Operational.F2_operational_functions import adjust_df, create_multiselect_options, display_df_exclude_hidden_columns
 from Subpages.Universal.Charts import create_pie_chart, create_bar_chart
-from Subpages.Universal.Universal_functions import display_df_index_hidden
 from Subpages.Universal.UI_related_functions import validate_slider_max_boundery, create_boundery_value_for_slider, validate_slider_inputs
 
 def initiate_session_state_f2_interactive_table(data: dict[list | bool | float]):
@@ -24,6 +25,12 @@ def initiate_session_state_f2_interactive_table(data: dict[list | bool | float])
 
     if "key_toggle_item_id_f2_interactive_table" not in st.session_state:
         st.session_state["key_toggle_item_id_f2_interactive_table"] = data["item_id"]["toggle_default"]
+
+    if "key_toggle_brand_f2_interactive_table" not in st.session_state:
+        st.session_state["key_toggle_brand_f2_interactive_table"] = data["brand"]["toggle_default"]
+
+    if "key_toggle_prices_vat_excluded_f2_interactive_table" not in st.session_state:
+        st.session_state["key_toggle_prices_vat_excluded_f2_interactive_table"] = data["vat_excluded"]["toggle_default"]
 
 
     # Multiselect
@@ -48,6 +55,8 @@ def reset_filters_f2_interactive_table(data: dict[list | bool | float]):
     st.session_state["key_toggle_additional_service_f2_interactive_table"] = data["additional_service"]["toggle_default"]
     st.session_state["key_toggle_product_f2_interactive_table"] = data["product_price"]["toggle_default"]
     st.session_state["key_toggle_item_id_f2_interactive_table"] = data["item_id"]["toggle_default"]
+    st.session_state["key_toggle_brand_f2_interactive_table"] = data["brand"]["toggle_default"]
+    st.session_state["key_toggle_prices_vat_excluded_f2_interactive_table"] = data["vat_excluded"]["toggle_default"]
 
     # Multiselects
     st.session_state["key_multiselect_category_f2_interactive_table"] = data["category"]["options"]
@@ -88,13 +97,20 @@ def display_interactive_table_and_charts(df:pd.DataFrame, currency: str) -> pd.D
     '''
 
     # Creation of option lists
-    category_options: list = sorted(df["category"].dropna().unique().tolist())
-    additional_services_options: list = sorted(df['additional_service'].dropna().unique().tolist())
+    category_options: list = create_multiselect_options(df, "category")
+    additional_services_options: list = create_multiselect_options(df, "additional_service")
+    brand_options: list = create_multiselect_options(df, "brand")
+    item_condition_options: list = create_multiselect_options(df, "item_condition")
 
     item_id_options: list = sorted(df["item_id"].tolist())
 
     column_additional_service_price: pd.Series = df["additional_service_price"]
+    column_additional_service_price_vat_excluded: pd.Series = df["additional_service_price_vat_excluded"]
+
     column_product_price: pd.Series = df["product_price"]
+    column_product_price_vat_excluded: pd.Series = df["product_price_vat_excluded"]
+    column_total_price_vat_excluded: pd.Series = df["total_price_vat_excluded"]
+
     column_total_price: pd.Series = df["total_price"]
 
 
@@ -113,6 +129,11 @@ def display_interactive_table_and_charts(df:pd.DataFrame, currency: str) -> pd.D
             "from": column_additional_service_price.min(),
             "to": column_additional_service_price.max()
         },
+        "brand": {
+            "toggle_default": False,
+            "options": brand_options,
+            "selected": brand_options
+        },  
         "product_price":{
             "toggle_default": False,
             "min": create_boundery_value_for_slider(column_product_price.min(), "min"),
@@ -130,8 +151,37 @@ def display_interactive_table_and_charts(df:pd.DataFrame, currency: str) -> pd.D
             "toggle_default": False,
             "options": item_id_options,
             "selected": item_id_options
+        },       
+        "item_condition": {
+            "options": item_condition_options,
+            "selected": item_condition_options
+        },
+        "vat_excluded": {
+
+            "toggle_default": False,
+            "toggle_disabled": True,
+
+            "total_price": {
+                "min": create_boundery_value_for_slider(column_total_price_vat_excluded, "min"),
+                "max": create_boundery_value_for_slider(column_total_price_vat_excluded, "max"),
+                "from": column_total_price_vat_excluded.min(),
+                "to": column_total_price_vat_excluded.max(),               
+            },
+            "product_price":{
+                "min": create_boundery_value_for_slider(column_product_price_vat_excluded.min(), "min"),
+                "max": create_boundery_value_for_slider(column_product_price_vat_excluded.max(), "max"),
+                "from": column_product_price_vat_excluded.min(),
+                "to": column_product_price_vat_excluded.max()
+            },
+            "additional_service": {
+                "min": create_boundery_value_for_slider(column_additional_service_price_vat_excluded, "min"),
+                "max": create_boundery_value_for_slider(column_additional_service_price_vat_excluded, "max"),
+                "from": column_additional_service_price_vat_excluded.min(),
+                "to": column_additional_service_price_vat_excluded.max()
+            },
         }
     }
+
 
     # Session state  initiation
     initiate_session_state_f2_interactive_table(data)
@@ -155,7 +205,31 @@ def display_interactive_table_and_charts(df:pd.DataFrame, currency: str) -> pd.D
     max_value = data["total_price"]["max"]
     slider_available: bool = validate_slider_inputs(min_value, max_value)
 
+
+    slider_key = "key_slider_total_price_f2_interactive_table"
+    current_value = st.session_state[slider_key]
+
+
     if slider_available:
+        # ---------------- Troubleshooting --------------------------------
+        # Update of session state
+        # Issue: 
+        #   - If XML where slider is not available based on validation upper
+        #   - Followed by XML where slider should be
+        #   - There was an error because session state returned still [min,max] = the previous values
+        #   - streamlit.errors.StreamlitValueBelowMinError: The value 11 is less than the min_value 50.
+
+        slider_key = "key_slider_total_price_f2_interactive_table"
+        current_value = st.session_state[slider_key]
+
+        if (
+            current_value[0] < min_value
+            or current_value[1] > max_value
+        ):
+            st.session_state[slider_key] = [min_value, max_value]
+
+        # ------------------------------------------------------------------
+
         # UI
         st.write("")
 
@@ -171,9 +245,31 @@ def display_interactive_table_and_charts(df:pd.DataFrame, currency: str) -> pd.D
         data["total_price"]["from"] = from_total_price
         data["total_price"]["to"] = validate_slider_max_boundery(to_total_price, max_value)
 
+
+    # Toggle - Brand
+    st.write("")
+
+    toggle_brand = st.toggle(
+        "Brand",
+        key="key_toggle_brand_f2_interactive_table"
+        )
+
+    if toggle_brand:
+        brand = st.multiselect(
+            "Brand",
+            brand_options,
+            default= brand_options,
+            label_visibility="collapsed"
+            )
+
+        data["brand"]["selected"] = brand
+
+        multiselect_validation(brand,"brand") 
+
+        # UI space, if toogle on
+        st.write("")
  
     # Toggle - Product
-    st.write("")
 
     toggle_product = st.toggle(
         "Product",
@@ -274,6 +370,20 @@ def display_interactive_table_and_charts(df:pd.DataFrame, currency: str) -> pd.D
 
     if toggle_item_id:
 
+        item_condition = st.multiselect(
+            "Condition",
+            item_condition_options,
+            default = item_condition_options,
+            label_visibility="collapsed"
+            )
+
+        data["item_condition"]["selected"] = item_condition
+
+        multiselect_validation(item_condition,"condition") 
+
+        # UI space
+        st.write("")
+
         item_ids = st.multiselect(
             "Item ID",
             item_id_options,
@@ -285,38 +395,176 @@ def display_interactive_table_and_charts(df:pd.DataFrame, currency: str) -> pd.D
 
         multiselect_validation(item_ids,"ID") 
 
+        # UI space, if toggle on
+        st.write("")
+
+
+    # Validations happening before toggle button 
+    # If no slider to be displayed -> the toggle will not be displayed either
+
+    # # Total price VAT excluded
+    min_value_tp = data["vat_excluded"]["total_price"]["min"]
+    max_value_tp = data["vat_excluded"]["total_price"]["max"]  
+    slider_available_tp: bool = validate_slider_inputs(min_value_tp, max_value_tp)    
+
+    # # Product price VAT excluded
+    min_value_pp = data["vat_excluded"]["product_price"]["min"]
+    max_value_pp = data["vat_excluded"]["product_price"]["max"]  
+    slider_available_pp: bool = validate_slider_inputs(min_value_pp, max_value_pp)   
+
+    # # Additional services VAT excluded
+    min_value_as = data["vat_excluded"]["additional_service"]["min"]
+    max_value_as = data["vat_excluded"]["additional_service"]["max"]  
+    slider_available_as: bool = validate_slider_inputs(min_value_as, max_value_as)        
+
+    if any([
+        slider_available_tp, 
+        slider_available_pp, 
+        slider_available_as
+    ]):
+        data["vat_excluded"]["toggle_disabled"] = False
+
+
+    # Toggle - Prices VAT excluded
+    toggle_prices_vat_excluded = st.toggle(
+        "Prices VAT excluded",
+        key="key_toggle_prices_vat_excluded_f2_interactive_table",
+        disabled = data["vat_excluded"]["toggle_disabled"]
+        )
+
+    if toggle_prices_vat_excluded:
+        # UI 
+        st.write("")
+
+        # Slider - Total price VAT excluded                                 
+        if slider_available:
+            from_total_price_wv, to_total_price_wv = st.slider(
+                f"Total price ({currency})",
+                min_value = min_value_tp,
+                max_value = max_value_tp,
+                value = [
+                    min_value_tp,
+                    max_value_tp
+                ],
+                step = 1,
+
+                # Key not in session state
+                # Just to distinguish it due to same widget name 
+                key = "key_slider_total_price_vat_excluded_f2_interactive_table"
+            ) 
+        
+            # UI space, if slider on
+            st.write("")
+
+            data["vat_excluded"]["total_price"]["from"] = from_total_price_wv
+            data["vat_excluded"]["total_price"]["to"] = validate_slider_max_boundery(to_total_price_wv, max_value_tp)               
+
+
+        # Slider - Product price VAT excluded                             
+        if slider_available:
+            from_product_price_wv, to_product_price_wv = st.slider(
+                f"Product price ({currency})",
+                min_value = min_value_pp,
+                max_value = max_value_pp,
+                value = [
+                    min_value_pp,
+                    max_value_pp
+                ],
+                step = 1,
+
+                # Key not in session state
+                # Just to distinguish it due to same widget name 
+                key = "key_slider_product_price_vat_excluded_f2_interactive_table"
+            ) 
+        
+            # UI space, if slider on
+            st.write("")
+
+            data["vat_excluded"]["product_price"]["from"] = from_product_price_wv
+            data["vat_excluded"]["product_price"]["to"] = validate_slider_max_boundery(to_product_price_wv, max_value_pp)    
+
+
+        # Slider - Additional service price VAT excluded  
+        if slider_available:
+            from_additional_service_price_wv, to_additional_service_price_wv = st.slider(
+                f"Additional service price ({currency})",
+                min_value = min_value_as,
+                max_value = max_value_as,
+                value = [
+                    min_value_as,
+                    max_value_as
+                ],
+                step = 1,
+
+                # Key not in session state
+                # Just to distinguish it due to same widget name 
+                key = "key_slider_additional_service_vat_excluded_f2_interactive_table"
+            ) 
+        
+            # UI space, if slider on
+            st.write("")
+
+            data["vat_excluded"]["additional_service"]["from"] = from_additional_service_price_wv
+            data["vat_excluded"]["additional_service"]["to"] = validate_slider_max_boundery(to_additional_service_price_wv, max_value_as)    
 
     # ===== Final filtering in the original DF =====
     df_filtered = df[
-        (
             df["category"].isin(data["category"]["selected"])
-        )
-        & (
-            (df["total_price"] <= data["total_price"]["to"])
-            & (df["total_price"] >= data["total_price"]["from"])
-        )
-        & (
-            (df["product_price"] <= data["product_price"]["to"]) 
-            & (df["product_price"] >= data["product_price"]["from"])
-        )
-        & (
-            df["additional_service"].isin(data["additional_service"]["selected"])
-        )
-        & (
-            (df["additional_service_price"] <= data["additional_service"]["to"])
-            & (df["additional_service_price"] >= data["additional_service"]["from"])
-        )
-    ]
+            & df["total_price"].between(
+                data["total_price"]["from"],
+                data["total_price"]["to"]
+            )
+            & df["product_price"].between(
+                data["product_price"]["from"],
+                data["product_price"]["to"]
+            )
+            & df["additional_service"].isin(data["additional_service"]["selected"])
+            & df["additional_service_price"].between(
+                data["additional_service"]["from"],
+                data["additional_service"]["to"]
+            )
+        ]
+
+    if toggle_brand:
+        df_filtered = df_filtered[
+            df_filtered["brand"].isin(data["brand"]["selected"])
+        ]
 
     if toggle_product and search_text:
         df_filtered = df_filtered[
-            df_filtered["product"].str.contains(search_text, case=False)
+            df_filtered["product"].str.contains(
+                search_text,
+                case=False,
+                na=False,
+                regex=False
+            )
         ]
 
     if toggle_item_id:
         df_filtered = df_filtered[
             df_filtered["item_id"].isin(data["item_id"]["selected"])
         ]
+
+        df_filtered = df_filtered[
+            df_filtered["item_condition"].isin(data["item_condition"]["selected"])
+        ]
+
+    if toggle_prices_vat_excluded:
+        df_filtered = df_filtered[
+            df_filtered["total_price_vat_excluded"].between(
+                data["vat_excluded"]["total_price"]["from"],
+                data["vat_excluded"]["total_price"]["to"]
+            )
+            & df_filtered["product_price_vat_excluded"].between(
+                data["vat_excluded"]["product_price"]["from"],
+                data["vat_excluded"]["product_price"]["to"]
+            )
+            & df_filtered["additional_service_price_vat_excluded"].between(
+                data["vat_excluded"]["additional_service"]["from"],
+                data["vat_excluded"]["additional_service"]["to"]
+            )
+        ]
+
 
 
 
@@ -353,14 +601,26 @@ def display_interactive_table_and_charts(df:pd.DataFrame, currency: str) -> pd.D
     ])
 
     with tab1:
-        display_df_index_hidden(df_filtered_styled)
+        segment_table: str = st.segmented_control(
+        "Type of table",
+        label_visibility="collapsed",
+        options = F2_SEGMENT_OPTIONS.values(),
+        default = F2_SEGMENT_OPTIONS["s1"]
+        )
+
+        display_df_exclude_hidden_columns(
+            df_filtered_styled,
+            DF_CONFIG,
+            get_key_based_on_value(F2_SEGMENT_OPTIONS, segment_table)
+        )
+
 
     if not df_filtered_ui_names.empty:    
         with tab2:
             st.plotly_chart(
                 create_pie_chart(
                     df_filtered_ui_names,
-                    "Product",
+                    "Brand & Product name",
                     "Product price",
                     False
                     )
@@ -370,7 +630,7 @@ def display_interactive_table_and_charts(df:pd.DataFrame, currency: str) -> pd.D
             st.plotly_chart(
                 create_bar_chart(
                     df_filtered_ui_names,
-                    "Product",
+                    "Brand & Product name",
                     "Product price",
                     )
                 )
@@ -378,7 +638,7 @@ def display_interactive_table_and_charts(df:pd.DataFrame, currency: str) -> pd.D
 
 @st.fragment
 def download_summary(data: str, file_name: str):
-    st.write("#### Summary:")
+    st.write("#### Summary")
     st.write("Short summary of the XML invoice, including result of the validation.")
 
     st.image("Pictures/Function_2/F2_txt_oveview_v2.svg")

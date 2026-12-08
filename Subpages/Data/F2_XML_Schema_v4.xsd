@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Version: V4 
+Created: 02-Dec-2026
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<xs:element name="invoice">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="header">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="invoice_number">
+								<xs:simpleType>
+									<xs:restriction base="xs:string">
+										<xs:minLength value="10"/>
+										<xs:maxLength value="10"/>
+										<xs:pattern value="[I]{1}[N]{1}[V]{1}[-]{1}[0-9]{6}"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+							<xs:element name="timestamp">
+								<xs:simpleType>
+									<xs:restriction base="xs:dateTime">
+										<xs:minInclusive value="2026-01-12T09:00:00Z"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+							<xs:element name="customer">
+								<xs:simpleType>
+									<xs:restriction base="xs:string">
+										<xs:minLength value="1"/>
+										<xs:maxLength value="30"/>
+										<xs:pattern value=".*\S.*"/>
+										<!-- to avoid empty space input "  " -->
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+							<xs:element name="vat_number">
+								<xs:simpleType>
+									<xs:restriction base="xs:string">
+										<xs:minLength value="10"/>
+										<xs:maxLength value="12"/>
+										<xs:pattern value="ATU[0-9]{8}"/>
+										<xs:pattern value="CZ[0-9]{8,10}"/>
+										<xs:pattern value="DE[0-9]{9}"/>
+										<xs:pattern value="PL[0-9]{10}"/>
+										<xs:pattern value="SK[0-9]{10}"/>
+										<!-- to avoid empty space input "  " -->
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+							<xs:element name="payment_status">
+								<xs:simpleType>
+									<xs:restriction base="xs:string">
+										<xs:pattern value="Paid|Pending"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+							<xs:element name="to_be_paid_till" minOccurs="0" maxOccurs="1">
+								<xs:simpleType>
+									<xs:restriction base="xs:dateTime">
+										<xs:minInclusive value="2026-01-12T09:00:00Z"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+							<xs:element name="currency">
+								<xs:simpleType>
+									<xs:restriction base="xs:string">
+										<xs:enumeration value="EUR"/>
+										<xs:enumeration value="USD"/>
+										<xs:enumeration value="CZK"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+							<xs:element name="total_price">
+								<xs:complexType>
+									<xs:sequence>
+										<xs:element name="products">
+											<xs:complexType>
+												<xs:sequence>
+													<xs:element name="vat_included">
+														<xs:simpleType>
+															<xs:restriction base="xs:decimal">
+																<xs:fractionDigits value="2"/>
+																<xs:maxInclusive value="10000000"/>
+																<xs:minInclusive value="0.01"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="vat_excluded">
+														<xs:simpleType>
+															<xs:restriction base="xs:decimal">
+																<xs:fractionDigits value="2"/>
+																<xs:maxInclusive value="10000000"/>
+																<xs:minInclusive value="0.01"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+												</xs:sequence>
+											</xs:complexType>
+										</xs:element>
+										<xs:element name="services">
+											<xs:complexType>
+												<xs:sequence>
+													<xs:element name="vat_included">
+														<xs:simpleType>
+															<xs:restriction base="xs:decimal">
+																<xs:fractionDigits value="2"/>
+																<xs:maxInclusive value="10000000"/>
+																<xs:minInclusive value="0.00"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="vat_excluded">
+														<xs:simpleType>
+															<xs:restriction base="xs:decimal">
+																<xs:fractionDigits value="2"/>
+																<xs:maxInclusive value="10000000"/>
+																<xs:minInclusive value="0.00"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+												</xs:sequence>
+											</xs:complexType>
+										</xs:element>
+									</xs:sequence>
+								</xs:complexType>
+							</xs:element>
+							<xs:element name="transport">
+								<xs:complexType>
+									<xs:sequence>
+										<xs:element name="company">
+											<xs:simpleType>
+												<xs:restriction base="xs:string">
+													<xs:enumeration value="dhl"/>
+													<xs:enumeration value="fedex"/>
+													<xs:enumeration value="gls"/>
+													<xs:enumeration value="packeta"/>
+													<xs:enumeration value="ups"/>
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
+										<xs:element name="country_code">
+											<xs:simpleType>
+												<xs:restriction base="xs:string">
+													<xs:enumeration value="AT"/>
+													<xs:enumeration value="CZ"/>
+													<xs:enumeration value="DE"/>
+													<xs:enumeration value="PL"/>
+													<xs:enumeration value="SK"/>
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
+									</xs:sequence>
+								</xs:complexType>
+							</xs:element>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="detail" maxOccurs="30">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="category">
+								<xs:simpleType>
+									<xs:restriction base="xs:string">
+										<xs:enumeration value="Gaming"/>
+										<xs:enumeration value="Households"/>
+										<xs:enumeration value="MajorAppliances"/>
+										<xs:enumeration value="MobilePhones"/>
+										<xs:enumeration value="PCsAndLaptops"/>
+										<xs:enumeration value="Tablets"/>
+										<xs:enumeration value="TV"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+							<xs:element name="product">
+								<xs:complexType>
+									<xs:sequence>
+										<xs:element name="brand">
+											<xs:simpleType>
+												<xs:restriction base="xs:string">
+													<xs:minLength value="1"/>
+													<xs:maxLength value="30"/>
+													<xs:pattern value=".*\S.*"/>
+													<!-- to avoid empty space input "  " -->
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
+										<xs:element name="name">
+											<xs:simpleType>
+												<xs:restriction base="xs:string">
+													<xs:minLength value="1"/>
+													<xs:maxLength value="30"/>
+													<xs:pattern value=".*\S.*"/>
+													<!-- to avoid empty space input "  " -->
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
+										<xs:element name="specification" minOccurs="0" maxOccurs="1">
+											<xs:simpleType>
+												<xs:restriction base="xs:string">
+													<xs:minLength value="1"/>
+													<xs:maxLength value="50"/>
+													<xs:pattern value=".*\S.*"/>
+													<!-- to avoid empty space input "  " -->
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
+										<xs:element name="price">
+											<xs:complexType>
+												<xs:sequence>
+													<xs:element name="vat_included">
+														<xs:simpleType>
+															<xs:restriction base="xs:decimal">
+																<xs:minInclusive value="0.00"/>
+																<xs:maxInclusive value="150000"/>
+																<xs:fractionDigits value="2"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="vat_excluded">
+														<xs:simpleType>
+															<xs:restriction base="xs:decimal">
+																<xs:minInclusive value="0.00"/>
+																<xs:maxInclusive value="150000"/>
+																<xs:fractionDigits value="2"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+												</xs:sequence>
+											</xs:complexType>
+										</xs:element>
+									</xs:sequence>
+								</xs:complexType>
+							</xs:element>
+							<xs:element name="additional_service">
+								<xs:complexType>
+									<xs:sequence>
+										<xs:element name="type">
+											<xs:simpleType>
+												<xs:restriction base="xs:string">
+													<xs:enumeration value="None"/>
+													<xs:enumeration value="ExtendedWarranty"/>
+													<xs:enumeration value="Insurance"/>
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
+										<xs:element name="price">
+											<xs:complexType>
+												<xs:sequence>
+													<xs:element name="vat_included">
+														<xs:simpleType>
+															<xs:restriction base="xs:decimal">
+																<xs:minInclusive value="0.00"/>
+																<xs:maxInclusive value="150000"/>
+																<xs:fractionDigits value="2"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="vat_excluded">
+														<xs:simpleType>
+															<xs:restriction base="xs:decimal">
+																<xs:minInclusive value="0.00"/>
+																<xs:maxInclusive value="150000"/>
+																<xs:fractionDigits value="2"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+												</xs:sequence>
+											</xs:complexType>
+										</xs:element>
+									</xs:sequence>
+								</xs:complexType>
+							</xs:element>
+							<xs:element name="customer_review">
+								<xs:complexType>
+									<xs:attribute name="score" use="required">
+										<xs:simpleType>
+											<xs:restriction base="xs:decimal">
+												<xs:minInclusive value="0"/>
+												<xs:maxInclusive value="5"/>
+											</xs:restriction>
+										</xs:simpleType>
+									</xs:attribute>
+									<xs:attribute name="count" use="required">
+										<xs:simpleType>
+											<xs:restriction base="xs:nonNegativeInteger">
+												<xs:minInclusive value="0"/>
+												<xs:maxInclusive value="1000000"/>
+											</xs:restriction>
+										</xs:simpleType>
+									</xs:attribute>
+								</xs:complexType>
+							</xs:element>
+						</xs:sequence>
+						<xs:attribute name="id" use="required">
+							<xs:simpleType>
+								<xs:restriction base="xs:positiveInteger">
+									<xs:minInclusive value="1"/>
+									<xs:maxInclusive value="30"/>
+								</xs:restriction>
+							</xs:simpleType>
+						</xs:attribute>
+						<xs:attribute name="item_condition" use="required">
+							<xs:simpleType>
+								<xs:restriction base="xs:string">
+									<xs:enumeration value="New"/>
+									<xs:enumeration value="OpenBox"/>
+									<xs:enumeration value="Used"/>
+								</xs:restriction>
+							</xs:simpleType>
+						</xs:attribute>
+					</xs:complexType>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+		<xs:unique name="unique_detail_id">
+			<xs:selector xpath="detail"/>
+			<xs:field xpath="@id"/>
+		</xs:unique>
+	</xs:element>
+</xs:schema>

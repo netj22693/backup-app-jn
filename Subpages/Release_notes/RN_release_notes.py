@@ -41,6 +41,7 @@ def display_release_notes_expander_f1_f2():
 
         st.write("""
         - F1:
+            - **v73.3** - UI rebuilt and updated accordingly to new XML structure - 08-Dec-2026
             - **v73.2** - XML Schema/XSD validation - V3 - adjustment of attribut restriction - 01-Dec-2026
             - **v67.8** - XML Schema/XSD validation - limited to 30 detail lines - 13-Aug-2026
             - **v67.7** - UI layout change - 13-Aug-2026
@@ -50,6 +51,7 @@ def display_release_notes_expander_f1_f2():
         st.write("")
         st.write("""
         - F2:
+            - **v73.3** - Major upgrade of the function (Upgrade of XML parsers, XML structure extension, new fields, new UI validations, UI upgrade) - 08-Dec-2026
             - **v73.2** - XML Schema/XSD validation - V3 - adjustment of attribut restriction - 01-Dec-2026
             - **v73.1** - Interactive UI - filtering based on item ID added  - 30-Nov-2026
             - **v73.0** - Interactive UI part reworked & filtering based on total product price and product name added  - 30-Nov-2026
