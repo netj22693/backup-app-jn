@@ -29,9 +29,9 @@ st.write("# JSON & XML Schemas")
 ''
 
 st.write("""
-- Description of JSON structure & JSON Schema and XML structure & XML Schema used in Function 3 and Function 4
-- **Function 3** - Invoice creation
-- **Function 4** - Mapping of files
+Description of JSON structure & JSON Schema and XML structure & XML Schema used in
+- **Function 3**: Invoice creation
+- **Function 4**: Mapping of files
 """)
 
 st.write("----")
