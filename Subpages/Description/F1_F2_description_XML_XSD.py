@@ -1,195 +1,113 @@
 import streamlit as st
 from Subpages.Dialog.APP_universal_dialog import display_download_complete_toast
-from Subpages.Data.F1_F2_xml_structures import xsd_structure_rules_detail, xsd_structure_rules_header, XML_SCHEMA
+from Subpages.Data.F1_F2_xml_structures import XML_SCHEMA, XSD_STRUCTURE_RULES_HEADER, XSD_STRUCTURE_RULES_DETAIL
 from Subpages.Resources import Assets
 from Subpages.Resources_ui import UiConfigAndIcons
 from Subpages.Resources_ui_objects import render_previous_page, render_function_page
 
 
-# ========================== Screen ============================
 st.write("# XML Schema")
 ''
 ''
-st.info("This section **will be updated** accordingly to new XML structure. This one is **obsolete and not valid anymore** .")
 
-''
 st.write(
 """
-- Description of XML structure & XML Schema used in Function 1 and Function 2
-- **Function 1** - Download of predefined XMLs
-- **Function 2** - Parsing from the XMLs and data visualization
+Description of XML structure & XML Schema used in
+- **Function 1**: Download XML file
+- **Function 2**: Parse data from the XML
 """
 )
 
 st.write("----")
 st.write("##### Diagram:")
-'''
-Basic principle: The XML is split into 2 main segments - header and detail. 
-'''
+
 ''
-''' - header - can be only one time in the message -> it is a summary of the invoice'''
-''' - detail - is unbounded -> reflecting line/purchased product information (the more products you buy, the more lines/details will be in)'''
+st.write("""
+The XML is split into 2 main segments:
+""")
+
+st.write("""
+- **header** - only one time in the message -> a summary of the invoice  
+- **detail** - multiple segments -> reflecting line/ product information
+""")
+
+''
 ''
 ''        
-st.image("Pictures/Function_2/F1_F2_XML_high_level_v3.svg", width=320)
-''
-''
-''  
-# Split into tabs 1
+st.image(
+    "Pictures/Function_2/F1_F2_XML_high_level_v4.svg",
+    width = 380      
+    )
 
-tab1, tab2, tab3 = st.tabs([
+
+''
+''
+tab1, tab2, tab3, tab4 = st.tabs([
 	"Header",
 	"Detail",
-    "Notation"
+    "Notation",
+    "Message definition"
 ])
 
 
-#tab1 
 with tab1:
-        ''
-        st.image("Pictures/Function_2/F1_F2_XML_header_v4.svg")
-        ''
-        ''
-        ''
-        ''
-        ''
-        ''
-        ''
-        ''
-        with st.expander(
-            "XML Schema structure rules - **header**",
-            icon= UiConfigAndIcons.Expanders.code_structure
-            ):
-                st.code(xsd_structure_rules_header, language= 'xml', line_numbers=True, height=400)
+    st.image("Pictures/Function_2/F1_F2_XML_header_v5.svg")
+   
+    with st.expander(
+        "XML Schema structure rules - **header**",
+        icon= UiConfigAndIcons.Expanders.code_structure
+        ):
+        st.code(
+            XSD_STRUCTURE_RULES_HEADER,
+            language= 'xml',
+            line_numbers=True,
+            height=400
+            )
 
 
-#tab2 
 with tab2:
-        '' 
-        st.image("Pictures/Function_2/F1_F2_XML_detail_v3.svg")
-        ''
-        ''
-        with st.expander(
-            "XML Schema structure rules - **detail**",
-            icon= UiConfigAndIcons.Expanders.code_structure
-            ):
-                st.code(xsd_structure_rules_detail, language= 'xml', line_numbers=True, height=400)
+    st.image("Pictures/Function_2/F1_F2_XML_detail_v4.svg")
+      
+    with st.expander(
+        "XML Schema structure rules - **detail**",
+        icon= UiConfigAndIcons.Expanders.code_structure
+        ):
+            st.code(
+                XSD_STRUCTURE_RULES_DETAIL,
+                language= 'xml',
+                line_numbers=True,
+                height=400
+                )
 
-#tab3
+
 with tab3:
-        ''
-        st.image("Pictures/Function_2/F1_F2_XML_notation_v1.svg", width=570)
-        ''
-        ''
+    st.image("Pictures/Function_2/F1_F2_XML_notation_v2.svg")
+
+
+with tab4:
+    st.image("Pictures/Function_2/F2_XML_layout_table_v3.png")
 
 
 with st.expander(
     "XML Schema - **full**",
     icon= UiConfigAndIcons.Expanders.code_structure
     ):
-	    st.code(XML_SCHEMA, language= 'xml', line_numbers=True, height=400)
+    st.code(
+        XML_SCHEMA,
+        language= 'xml',
+        line_numbers=True,
+        height=400
+        )
 
 
-st.write("------")
-''
-st.write("##### Message definition overview:")
-''
-''
-st.image("Pictures/Function_2/F2_XML_layout_table_v2.png")
-
-st.write("----")
-
-st.write("##### Principle of the XML:")
-''
-''  
-st.image("Pictures/V2_pictures/Principle_3.png")
-''
-''  
-st.write('''
-As explained upper, there are 2 main segments (header and detail). Each of them has its own specific nested elements -> sub-elements. They provide more detail view on the invoice. 
-'''
-)
-''
-''  
-st.write("###### In context of data parsing:")
-''
-st.write('''
-The application does the following, when XML uploaded:
-- Parsing of data from all the elements (except <service>)
-- Calculation and validation of the data (if header matches detail -> visible in the application)
--  Take the parsed data to get the relevant information visible and visualized in the application
-'''
-)
-''
-st.image("Pictures/V2_pictures/Principle in context of parsing8.png")
-''
-st.write('''
-- **<customer>** - parsed as is ; data visualization
-- **<invoice_number>** - parsed as is ; data visualization
-- **<date>** - parsed as is - YYYY-MM-DD ; data visualization
-- **<total_sum>** - parsed as is ; for validation & data visualization
-- **<total_sum_services>** - parsed as is ; for validation & data visualization 
-- **<currency>** - parsed as is ; reflects the currency in the application - euro|US dollar|Kč
-- attribute **id=** - parsed as is ; for purposes of no. of products and visualization 
-- **<category>** - parsed as is ; for purposes of filtering in application - PC|TV|Gaming|Mobile phones|Tablets|Major Appliances|Households
-- **<product_name>** - parsed as is ; for visualization
-- **<price_amount>** - parsed as is ; for validation & data visualization
-- **<service>** - not parsed 
-- **<service_type>** - parsed as is ; important for logic of calculation which application does - None|extended warranty|insurance
-- **<service_price>** - parsed as is ; important for logic of calculation which application does + for validation & data visualization
-'''
-)
-''  
-st.write("###### Rules in the application from XML point of view:")
-''
-st.write('''
-Validation:
-- **<total_sum> rule:** sum all <price_amount> values from <detail> and compare with <total_sum>
-- **<total_sum_services> rule:** sum all <service_price> values from <detail> and compare with <total_sum_services>
-'''
-)
-''
-with st.expander(
-    "Validation",
-    icon= UiConfigAndIcons.Expanders.help_additional_info
-	):
-    
-	st.write("Example of validation in the Function 2:")
-	st.image("Pictures/V2_pictures/validation.png")
-	
-''
-''
-st.write('''
-Additional rules:
-- **<service_typ> rule - insurance:** sum all <service_price> values from <detail> when 'insurance' in <service_type>
-- **<service_typ> rule - extended warranty:** sum all <service_price> values from <detail> when 'extended warranty' in <service_type>
-'''
-)
-''
-with st.expander(
-    "Example of data parsing - insurance and extended warranty",
-    icon= UiConfigAndIcons.Expanders.help_additional_info
-	):
-    
-	st.write("Data parsing based on service type:")
-	''
-	st.image("Pictures/V2_pictures/Parsing help_2.png")
-	''
-	''
-	st.write("Anti-pattern:")
-	st.write(" - In case that there will be any price value but service type as 'None', the parsing mechanism will ignore the value")
-	''
-	st.image("Pictures/V2_pictures/None-not parsed.png")
-	
-''
 st.write("------")
 
 st.write("##### Validation XML against XML Schema")
 ''
 st.write("""
-- Important step when Function 2 is executed -> **prevents from crash**
-- Helps to keep uploaded data (XML invoice) **consistent**
-- The XML Schema validation **catches data issues** 
+- **Key step** when F2 is executed
+- The application validates uploaded XML using **rules defined in the XML Schema**
+- **Preventing from code crash** caused by incorrect data 
 """)
 
 ''
@@ -205,31 +123,29 @@ st.write("##### Download of the XML Schema:")
 ''
 ''
 
+
 st.write("- Format .xsd")
-if st.download_button(
+st.download_button(
     "Download",
     data = XML_SCHEMA,
     file_name="XML_Schema_F2.xsd",
-    icon= UiConfigAndIcons.Buttons.download
-    ):
-        display_download_complete_toast()
+    icon= UiConfigAndIcons.Buttons.download,
+    on_click= display_download_complete_toast
+    )
 
 ''
 ''
 st.write("- Format .txt")  
-if st.download_button(
+st.download_button(
     "Download",
     data = XML_SCHEMA,
     file_name="XML_Schema_F2.txt",
-    icon=  UiConfigAndIcons.Buttons.download
-    ):
-        display_download_complete_toast()
+    icon=  UiConfigAndIcons.Buttons.download,
+    on_click= display_download_complete_toast
+    )
 
 
 # How to pair XSD with XML
-
-''
-''
 ''
 ''
 with st.expander(
@@ -237,33 +153,31 @@ with st.expander(
 	icon=  UiConfigAndIcons.Expanders.help_additional_info
 	):
 
-        st.write("1) Download XML Schema **.xsd**")
-        ''
-        st.write("2) Open XML file in your data editor")
-        ''
-        st.image("Pictures/V2_pictures/Altova notepad.png")
-        ''
-        st.write("3) Extend the XML root element <invoice> by the following:")
-        ''
-        st.image("Pictures/V2_pictures/root extended.png")
-        ''
-        st.write('''
-            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-            xsi:noNamespaceSchemaLocation="*location of your XSD file*">
-            '''
-        )
+    st.write("1) Download XML Schema **.xsd**")
+    ''
+    st.write("2) Open XML file in your data editor")
+    ''
+    st.image("Pictures/V2_pictures/Altova notepad.png")
+    ''
+    st.write("3) Extend the XML root element <invoice> by the following:")
+    ''
+    st.image("Pictures/V2_pictures/root extended.png")
+    ''
+    st.write("""
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="*location of your XSD file*">
+    """)
 
-        ''
-        st.write("4) **The XML is paired with the XML Schema**")
-        ''
-        st.write("5) You can do the validation and control you follow predefined rules in the XML Schema")
-        ''
-        st.image("Pictures/V2_pictures/validation xsd final_2.png")
-        ''
-        st.write("6) Once no error detected, you can upload it")
-        ''
-        st.image("Pictures/V2_pictures/no error.png")
-
+    ''
+    st.write("4) **The XML is paired with the XML Schema**")
+    ''
+    st.write("5) You can do the validation and control you follow predefined rules in the XML Schema")
+    ''
+    st.image("Pictures/V2_pictures/validation xsd final_2.png")
+    ''
+    st.write("6) Once no error detected, you can upload it")
+    ''
+    st.image("Pictures/V2_pictures/no error.png")
 
 # ===== Page navigation at the bottom ======
 ''

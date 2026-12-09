@@ -33,7 +33,7 @@ st.write(
 ''
 st.write("##### Process:") 
 st.write("""
-1) Dowload XML (keep existing or you can update it) 
+1) Dowload XML (keep existing or can be update it) 
 2) Upload XML
 """
 )
@@ -48,7 +48,7 @@ st.write("##### Upload XML process:")
 ''
 ''
 ''
-st.image("Pictures/Function_2/F2_BPMN_HL_v6.svg")
+st.image("Pictures/Function_2/F2_BPMN_HL_v7.svg")
 ''
 ''
 ''
@@ -69,7 +69,7 @@ with tab2:
   st.image("Pictures/Function_2/F2_BPMN_HL_data_parsing_v4.svg")
 
 with tab3:
-  st.image("Pictures/Function_2/F2_BPMN_HL_data_validation_v6.svg")
+  st.image("Pictures/Function_2/F2_BPMN_HL_data_validation_v7.svg")
 
 with tab4:
   st.image("Pictures/Function_2/F2_BPMN_HL_data_visualization_v5.svg")

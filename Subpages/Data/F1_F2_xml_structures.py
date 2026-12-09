@@ -1,6 +1,4 @@
 
-
-# Description XML & XSD - xsd 
 XML_SCHEMA = """<?xml version="1.0" encoding="UTF-8"?>
 <!--
 Version: V4 
@@ -1640,176 +1638,10 @@ XML_SCENARIO_3 = """<?xml version="1.0" encoding="UTF-8"?>
 </invoice>
 """
 
-# Note: this is not the same invoice as euro upper - there are 2 differences
-# <total_sum_services>168.00</total_sum_services>,   in the euro upper is '118'
-# <detail id="13"><product_name>GORENJE NRK61CS2XL4</product_name><service_price>100.00</service_price>,   in the euro upper is '50'
-xml_data_euro_db_erd = """<?xml version="1.0" encoding="UTF-8"?>
-<invoice>
-	<header>
-		<customer>ABC s.r.o.</customer>
-		<invoice_number>INV-123456</invoice_number>
-		<date>2025-03-10</date>
-		<price>
-			<total_sum>3291.00</total_sum>
-			<total_sum_services>168.00</total_sum_services> 
-			<currency>euro</currency>
-		</price>
-	</header>
-	<detail id="1">
-		<category>PC</category>
-		<product_name>HP ProBook</product_name>
-		<price_amount>240.00</price_amount>
-		<additional_service>
-			<service>Y</service>
-			<service_type>extended warranty</service_type>
-			<service_price>9.00</service_price>
-		</additional_service>
-	</detail>
-	<detail id="2">
-		<category>TV</category>
-		<product_name>Philips The One</product_name>
-		<price_amount>300.00</price_amount>
-		<additional_service>
-			<service>N</service>
-			<service_type>None</service_type>
-			<service_price>0.00</service_price>
-		</additional_service>
-	</detail>
-	<detail id="3">
-		<category>Gaming</category>
-		<product_name>Playstation 5 Pro</product_name>
-		<price_amount>202.00</price_amount>
-		<additional_service>
-			<service>Y</service>
-			<service_type>insurance</service_type>
-			<service_price>25.00</service_price>
-		</additional_service>
-	</detail>
-	<detail id="4">
-		<category>PC</category>
-		<product_name>MacBook Air 13</product_name>
-		<price_amount>183.00</price_amount>
-		<additional_service>
-			<service>Y</service>
-			<service_type>insurance</service_type>
-			<service_price>15.00</service_price>
-		</additional_service>
-	</detail>
-	<detail id="5">
-		<category>Mobile phones</category>
-		<product_name>Xiaomi Pad 7</product_name>
-		<price_amount>99.00</price_amount>
-		<additional_service>
-			<service>N</service>
-			<service_type>None</service_type>
-			<service_price>0.00</service_price>
-		</additional_service>
-	</detail>
-	<detail id="6">
-		<category>Gaming</category>
-		<product_name>Playstation 5</product_name>
-		<price_amount>132.00</price_amount>
-		<additional_service>
-			<service>N</service>
-			<service_type>None</service_type>
-			<service_price>0.00</service_price>
-		</additional_service>
-	</detail>
-	<detail id="7">
-		<category>Mobile phones</category>
-		<product_name>Xiaomi 15 Ultra 5G</product_name>
-		<price_amount>340.00</price_amount>
-		<additional_service>
-			<service>N</service>
-			<service_type>None</service_type>
-			<service_price>0.00</service_price>
-		</additional_service>
-	</detail>
-	<detail id="8">
-		<category>Mobile phones</category>
-		<product_name>Xiaomi 15 Ultra </product_name>
-		<price_amount>320.00</price_amount>
-		<additional_service>
-			<service>N</service>
-			<service_type>None</service_type>
-			<service_price>0.00</service_price>
-		</additional_service>
-	</detail>
-	<detail id="9">
-		<category>Gaming</category>
-		<product_name>Xbox Series S</product_name>
-		<price_amount>71.00</price_amount>
-		<additional_service>
-			<service>Y</service>
-			<service_type>insurance</service_type>
-			<service_price>4.00</service_price>
-		</additional_service>
-	</detail>
-	<detail id="10">
-		<category>Gaming</category>
-		<product_name>Kingdom Come: Deliverance 2</product_name>
-		<price_amount>18.00</price_amount>
-		<additional_service>
-			<service>N</service>
-			<service_type>None</service_type>
-			<service_price>0.00</service_price>
-		</additional_service>
-	</detail>
-	<detail id="11">
-		<category>Tablets</category>
-		<product_name>iPad 10.9</product_name>
-		<price_amount>99.00</price_amount>
-		<additional_service>
-			<service>Y</service>
-			<service_type>extended warranty</service_type>
-			<service_price>5.00</service_price>
-		</additional_service>
-	</detail>
-	<detail id="12">
-		<category>Tablets</category>
-		<product_name>Samsung Galaxy Tab S9</product_name>
-		<price_amount>99.00</price_amount>
-		<additional_service>
-			<service>N</service>
-			<service_type>None</service_type>
-			<service_price>0</service_price>
-		</additional_service>
-	</detail>
-	<detail id="13">
-		<category>Major Appliances</category>
-		<product_name>GORENJE NRK61CS2XL4</product_name>
-		<price_amount>990.00</price_amount>
-		<additional_service>
-			<service>Y</service>
-			<service_type>insurance</service_type>
-			<service_price>100.00</service_price>
-		</additional_service>
-	</detail>
-	<detail id="14">
-		<category>Households</category>
-		<product_name>BOSCH MUM58364</product_name>
-		<price_amount>109.00</price_amount>
-		<additional_service>
-			<service>N</service>
-			<service_type>None</service_type>
-			<service_price>0</service_price>
-		</additional_service>
-	</detail>
-	<detail id="15">
-		<category>Gaming</category>
-		<product_name>Meta Quest 3S 128GB</product_name>
-		<price_amount>89.00</price_amount>
-		<additional_service>
-			<service>Y</service>
-			<service_type>insurance</service_type>
-			<service_price>10.00</service_price>
-		</additional_service>
-	</detail>
-</invoice>
-"""
-
 # Description of XSD rules
-xsd_structure_rules_header = """
+XSD_STRUCTURE_RULES_HEADER = """
+<!-- Few highlights from the XML Schema -->
+
 <!-- Element <invoice_number> limited by REGEX -->
 <xs:element name="invoice_number">
     <xs:simpleType>
@@ -1821,61 +1653,75 @@ xsd_structure_rules_header = """
     </xs:simpleType>
 </xs:element>
 
-<!-- Element <currency> limited input "euro|US dollar|Kč" -->
+<!-- Element <vat_number> using patterns to follow VAT number rules per country -->
+<xs:element name="vat_number">
+    <xs:simpleType>
+        <xs:restriction base="xs:string">
+            <xs:minLength value="10"/>
+            <xs:maxLength value="12"/>
+            <xs:pattern value="ATU[0-9]{8}"/>
+            <xs:pattern value="CZ[0-9]{8,10}"/>
+            <xs:pattern value="DE[0-9]{9}"/>
+            <xs:pattern value="PL[0-9]{10}"/>
+            <xs:pattern value="SK[0-9]{10}"/>
+        </xs:restriction>
+    </xs:simpleType>
+</xs:element>
+
+<!-- Element <currency> using enumeration -->
 <xs:element name="currency">
     <xs:simpleType>
         <xs:restriction base="xs:string">
-            <xs:pattern value="euro|US dollar|Kč"/>
+            <xs:enumeration value="EUR"/>
+            <xs:enumeration value="USD"/>
+            <xs:enumeration value="CZK"/>
         </xs:restriction>
     </xs:simpleType>
 </xs:element>
 
-<!-- Numeric values are set as decimals -->
-<xs:restriction base="xs:decimal">
+<!-- Element <company> using enumeration  -->
+<xs:element name="company">
+<xs:simpleType>
+    <xs:restriction base="xs:string">
+        <xs:enumeration value="dhl"/>
+        <xs:enumeration value="fedex"/>
+        <xs:enumeration value="gls"/>
+        <xs:enumeration value="packeta"/>
+        <xs:enumeration value="ups"/>
+    </xs:restriction>
+</xs:simpleType>
+</xs:element>
+
+
+<!-- Element <country_code> using enumeration  -->
+<xs:element name="country_code">
+    <xs:simpleType>
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="AT"/>
+            <xs:enumeration value="CZ"/>
+            <xs:enumeration value="DE"/>
+            <xs:enumeration value="PL"/>
+            <xs:enumeration value="SK"/>
+        </xs:restriction>
+    </xs:simpleType>
+</xs:element>
 """
 
-xsd_structure_rules_detail = """
+XSD_STRUCTURE_RULES_DETAIL = """
+<!-- Few highlights from the XML Schema -->
+
 <!-- Element <detail> limited to 30 occurences max -->
 <xs:element name="detail" maxOccurs="30">
-
-<!-- Element <category> limited to predefined list of options -->
-<xs:element name="category">
-    <xs:simpleType>
-        <xs:restriction base="xs:string">
-            <xs:pattern value="PC|TV|Gaming|Mobile phones|Tablets|Major Appliances|Households"/>
-        </xs:restriction>
-    </xs:simpleType>
-</xs:element>
-
-<!-- Element <service> limited to predefined list of options "Y|N" -->
-<xs:element name="service" default="N">
-    <xs:simpleType>
-        <xs:restriction base="xs:string">
-            <xs:length value="1"/>
-            <xs:pattern value="Y|N"/>
-        </xs:restriction>
-    </xs:simpleType>
-</xs:element>
-
-<!-- Element <service_type> limited to predefined list of options -->
-<xs:element name="service_type" default="None">
-    <xs:simpleType>
-        <xs:restriction base="xs:string">
-            <xs:pattern value="None|extended warranty|insurance"/>
-        </xs:restriction>
-    </xs:simpleType>
-</xs:element>
-
 
 <!-- Attribute @id is limited positiveInteger. Allowed numbers 1-30 only -->
 <!-- Constrain set: to have only unique numbers n the attributes per XML -->
 <xs:attribute name="id" use="required">
-	<xs:simpleType>
-		<xs:restriction base="xs:positiveInteger">
-			<xs:minInclusive value="1"/>
-			<xs:maxInclusive value="30"/>
-		</xs:restriction>
-	</xs:simpleType>
+    <xs:simpleType>
+        <xs:restriction base="xs:positiveInteger">
+            <xs:minInclusive value="1"/>
+            <xs:maxInclusive value="30"/>
+        </xs:restriction>
+    </xs:simpleType>
 </xs:attribute>
 
 <xs:unique name="unique_detail_id">
@@ -1883,6 +1729,18 @@ xsd_structure_rules_detail = """
     <xs:field xpath="@id"/>
 </xs:unique>
 
-<!-- Numeric values are set as decimals -->
-<xs:restriction base="xs:decimal">
+<!-- Element <category> using enumeration to have list of allowed values -->
+<xs:element name="category">
+    <xs:simpleType>
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="Gaming"/>
+            <xs:enumeration value="Households"/>
+            <xs:enumeration value="MajorAppliances"/>
+            <xs:enumeration value="MobilePhones"/>
+            <xs:enumeration value="PCsAndLaptops"/>
+            <xs:enumeration value="Tablets"/>
+            <xs:enumeration value="TV"/>
+        </xs:restriction>
+    </xs:simpleType>
+</xs:element>
 """
