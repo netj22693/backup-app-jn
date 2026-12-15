@@ -1123,7 +1123,7 @@ if upload is not None:
     if w1_result:
         w1_badge = " ⚠︎"
 
-    summary = (f"{date_string} | Validation: 1. {validation_price['outcome_text']}, 2. {validation_price_services['outcome_text']} | Receiver: {data_header['customer']} | Overall costs: {to_pay:,.2f} {currency}{w1_badge}.")
+    summary = (f"{date_string} | Validation: 1. {validation_price['outcome_text']}, 2. {validation_price_services['outcome_text']} | Receiver: {data_header['customer']} | Overall costs: {to_pay:,.2f} {currency_unescaped}{w1_badge}.")
 
     file_name = f"Summary-{data_header['invoice_number']}.txt"
 

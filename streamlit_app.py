@@ -80,7 +80,7 @@ F1_function = st.Page(
 
 F2_function = st.Page(
     Assets.Paths.Function.f2,
-    title="2. XML - Parsing, Validation, Vizualization",
+    title="2. XML - Parsing, Validation, Visualization",
     icon = UiConfigAndIcons.Pages.function["icon"]
     )
 
