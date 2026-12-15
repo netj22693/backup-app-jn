@@ -1,4 +1,5 @@
 from typing import Literal
+from Subpages.Universal.Universal_functions import extract_keys_map_them_to_list
 
 class Sql1:
     sql_query_count_items_per_category = """
@@ -251,3 +252,81 @@ class Sql4:
     ORDER BY
         count(*) DESC
     """
+
+class Sql5:
+
+    def get_sql_query_specific_items(items: str) -> str:
+
+        query = f"""
+        SELECT * 
+        FROM
+            data_table_sql
+        WHERE
+            item_id IN({items})
+        """
+
+        return query
+
+
+    def get_sql_query_avg_rating(
+            data: dict,
+            include_items_score_below_one: bool,
+            include_without_reviews: bool,
+            exclude_items_having_score_no_review: bool           
+            ) -> str:
+
+
+        # Item IDs
+        no_score_no_review: list[str] = extract_keys_map_them_to_list(
+            data["valid"]["no_score_no_review"]["items"]
+            )
+
+        score_and_review: list[str] = extract_keys_map_them_to_list(
+            data["valid"]["score_and_review"]["items"]
+        )
+
+        score_below_one: list[str] = extract_keys_map_them_to_list(
+            data["invalid"]["score_below_one"]["items"]
+        )
+
+        having_score_no_review: list[str] = extract_keys_map_them_to_list(
+            data["invalid"]["having_score_no_review"]["items"]
+        )
+
+
+        # Default state. All toggles == False
+        in_string = score_and_review
+
+        # Extension based on conditions
+        if include_items_score_below_one:
+            in_string = in_string + score_below_one
+
+        if include_without_reviews and not exclude_items_having_score_no_review:
+            in_string = in_string + no_score_no_review + having_score_no_review   
+
+        if include_without_reviews and exclude_items_having_score_no_review:
+            in_string = in_string + no_score_no_review
+
+
+        # String for SQL
+        in_string = ", ".join(map(str, in_string))
+
+
+        query =f"""
+        SELECT
+            category,
+            count(*) as "count_items",
+            avg(rating_score) as "average_rating",
+            sum(rating_count) as "rating_count", 
+            avg(rating_count) as "average_rating_count"
+        FROM 
+            data_table_sql
+        
+        WHERE 
+            item_id IN({in_string})
+           
+        GROUP BY
+            category
+        """
+
+        return query

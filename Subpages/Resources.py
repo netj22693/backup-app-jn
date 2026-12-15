@@ -130,7 +130,7 @@ class Assets:
                 "Function 1": {
                     "path":"Video/F1_videoguide_v1.mp4",
                     "released": "06-10-2026",
-                    "outdated": False
+                    "outdated": True
                 },
 
                 "Function 2 - Happy path": {

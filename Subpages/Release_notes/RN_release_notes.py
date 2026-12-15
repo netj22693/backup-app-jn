@@ -51,6 +51,7 @@ def display_release_notes_expander_f1_f2():
         st.write("")
         st.write("""
         - F2:
+            - **v73.4** - Extended by Rating validation & analytics expander (SQL 5), ID validation - 15-Dec-2026
             - **v73.3** - Major upgrade of the function (Upgrade of XML parsers, XML structure extension, new fields, new UI validations, UI upgrade) - 08-Dec-2026
             - **v73.2** - XML Schema/XSD validation - V3 - adjustment of attribut restriction - 01-Dec-2026
             - **v73.1** - Interactive UI - filtering based on item ID added  - 30-Nov-2026

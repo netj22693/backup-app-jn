@@ -22,17 +22,32 @@ def display_f2_price_with_vat_toast(time_sleep: float | int):
     )
 
 
-def display_f2_rating_score_toast(result_validation: dict, time_sleep: float | int):
+def display_f2_rating_score_zero_reviews_toast(result_validation: dict, time_sleep: float | int):
 
     if not result_validation["passed"]:
 
         time.sleep(time_sleep)
 
-        number = result_validation["number_of_items"]
+        number = result_validation["count_items"]
         s = singular_or_plural(number)
 
         st.toast(
-            f"There is **{number}** item{s} having ★ rating score but **0 reviews**.",
+            f"There is **{number}** item{s} having rating score ★ but **0 reviews**. Data **inconsistency**.",
+            duration = UiConfigAndIcons.Toasts.duration["important_notification"],
+            icon = UiConfigAndIcons.Toasts.info
+        )
+
+def display_f2_rating_score_bellow_one_toast(result_validation: dict, time_sleep: float | int):
+
+    if not result_validation["passed"]:
+
+        time.sleep(time_sleep)
+
+        number = result_validation["count_items"]
+        s = singular_or_plural(number)
+
+        st.toast(
+            f"There is **{number}** item{s} having rating score ★ **lower than 1**. Data **inconsistency**.",
             duration = UiConfigAndIcons.Toasts.duration["important_notification"],
             icon = UiConfigAndIcons.Toasts.info
         )
@@ -85,6 +100,28 @@ def display_f2_vat_toast(text: str, time_sleep: float | int):
         icon = UiConfigAndIcons.Toasts.warning
     )
 
+def display_f2_id_toast(data: dict, time_sleep: int | float):
+
+    time.sleep(time_sleep)
+
+    missing: list = data["missing"]["items"]
+    min_max_same: bool = data["min_max"]["same"]
+
+    append = ""
+
+    if missing and not min_max_same:
+
+        number = data["missing"]["count"]
+
+        s = singular_or_plural(number)
+
+        append = f" There is **{number}** missing ID{s} within provided min-max range."
+
+    st.toast(
+        f"Item ID **inconsistency**.{append} More details below.",
+        duration = UiConfigAndIcons.Toasts.duration["important_notification"],
+        icon = UiConfigAndIcons.Toasts.info
+    )
     
 # ==== Final close dialog ====
 @st.dialog("Go to:")

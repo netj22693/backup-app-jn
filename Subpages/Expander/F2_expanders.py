@@ -1,8 +1,13 @@
 import streamlit as st
+import pandas as pd
 from Subpages.Resources import Assets
 from Subpages.Resources_ui import UiConfigAndIcons
-from Subpages.Resources_ui_objects import render_error_info
-from Subpages.Resources_ui_objects import render_link_button
+from Subpages.Resources_ui_objects import render_error_info, render_link_button, render_info_info
+from Subpages.Universal.Charts import create_bar_chart
+from Subpages.Universal.Universal_functions import singular_or_plural, display_df_index_hidden
+from Subpages.Data.F2_input_data import DF_CONFIG
+from Subpages.SQL.F2_SQL_queries import Sql5
+from Subpages.Operational.F2_operational_functions import display_df_exclude_hidden_columns, adjust_df, run_sql_query_df
 
 def show_expander_help():
 
@@ -104,3 +109,114 @@ def xsd_not_passed():
         )
 
     st.stop()
+
+
+# ===== SQL 5 - Expander rating =====
+
+@st.fragment()
+def display_rating_expander(data: dict, df_sql: pd.DataFrame):
+
+    issue_item: dict = data["invalid"]["having_score_no_review"]["items"]
+    issue_item_score: dict = data["invalid"]["score_below_one"]["items"]
+
+
+    # Supplementary tables
+    if issue_item:
+
+        number = data["invalid"]["having_score_no_review"]["count_items"]
+        s = singular_or_plural(number)
+
+        render_info_info(f"Item{s} ({number}) recognized as having rating ★  but **0 review count** -> **data inconsistency**.")
+
+        display_df_exclude_hidden_columns(
+            adjust_df(
+                run_sql_query_df(
+                    Sql5.get_sql_query_specific_items(
+                        data["invalid"]["having_score_no_review"]["sql_string"]
+                        ),
+                    df_sql
+                    )
+                ),
+            DF_CONFIG,
+            "r1"
+        )
+
+        # UI
+        st.write("")
+
+
+    if issue_item_score:
+
+        number = data["invalid"]["score_below_one"]["count_items"]
+        s = singular_or_plural(number)
+
+
+        render_info_info(f"Item{s} ({number}) recognized as having rating ★  **lower than 1** -> **data inconsistency**. One ★ is minimum.")
+
+        display_df_exclude_hidden_columns(
+            adjust_df(
+                run_sql_query_df(
+                    Sql5.get_sql_query_specific_items(
+                        data["invalid"]["score_below_one"]["sql_string"]
+                        ),
+                    df_sql
+                    )
+                ),
+            DF_CONFIG,
+            "r1"
+        )
+
+        # UI
+        st.write("")
+
+    # Main table
+    include_items_score_below_one = False
+    exclude_items_having_score_no_review = False
+
+    if issue_item_score:
+        include_items_score_below_one = st.toggle(
+            "Include items having score below 1 ★"
+        )
+
+    include_without_reviews = st.toggle(
+        "Include items having 0 reviews",
+        disabled=data["ui"]["toggle"]["include_items_having_zero_review_disabled"]
+        )
+
+    if include_without_reviews:
+        if issue_item:
+
+            col1, col2 = st.columns([0.01, 0.99])
+            exclude_items_having_score_no_review = col2.toggle("Exclude items having ★ rating but 0 review count")
+
+
+    df_rating: pd.DataFrame = run_sql_query_df(
+        Sql5.get_sql_query_avg_rating(
+            data,
+            include_items_score_below_one,
+            include_without_reviews,
+            exclude_items_having_score_no_review
+            ),
+        df_sql
+        )
+
+    
+    # UI
+    st.write("")
+    display_df_index_hidden(
+        adjust_df(df_rating)
+        )
+    
+    st.caption("Products can be rated from 1 to 5 ★.")
+
+
+    if not df_rating.empty:
+        df_rating_ui_names: pd.DataFrame = adjust_df(df_rating, styling=False)
+
+        st.plotly_chart(
+            create_bar_chart(
+                df_rating_ui_names,
+                "Category",
+                "Avg rating ★"
+            )
+        )

@@ -279,6 +279,7 @@ Created: 02-Dec-2026
 									<xs:attribute name="score" use="required">
 										<xs:simpleType>
 											<xs:restriction base="xs:decimal">
+												<xs:fractionDigits value="1"/>
 												<xs:minInclusive value="0"/>
 												<xs:maxInclusive value="5"/>
 											</xs:restriction>

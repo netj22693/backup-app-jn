@@ -5,15 +5,15 @@ import time
 from Subpages.Resources_ui import UiConfigAndIcons
 from Subpages.Resources_ui_objects import render_success_info, render_info_info
 from Subpages.Data.F2_input_data import F2_UI_CONFIG, XPATH
-from Subpages.Dialog.F2_dialog import close_function_f2, display_f2_price_with_vat_toast, display_f2_payment_toast, display_f2_rating_score_toast, display_f2_vat_number_toast, display_f2_vat_toast
+from Subpages.Dialog.F2_dialog import close_function_f2, display_f2_price_with_vat_toast, display_f2_payment_toast, display_f2_vat_number_toast, display_f2_vat_toast, display_f2_rating_score_zero_reviews_toast, display_f2_rating_score_bellow_one_toast, display_f2_id_toast
 from Subpages.Universal.Universal_functions import display_df_index_hidden, strip_strings_in_list
 from Subpages.Universal.Charts import create_pie_chart, create_bar_chart
 from Subpages.Universal.Validation_XML_against_XML_Schema import validate_xml_against_xsd
 from Subpages.Universal.XML_parsers import get_xml_root, xml_data_parsing_mandatory_element, xml_data_parsing_mandatory_element_conditional, xml_data_parsing_optional_element, xml_data_parsing_mandatory_attribute
 from Subpages.Universal.XML_operations import xml_xsdatetime_to_python_datetime_and_string
 from Subpages.Services.F2_UI_operations import initiate_session_state_f2, download_summary, display_interactive_table_and_charts
-from Subpages.Expander.F2_expanders import show_expander_help, xsd_not_passed, show_expander_help_validation_process
-from Subpages.Operational.F2_operational_functions import adjust_df, get_utc_time_custom_string, get_warning_scenario, display_warning_f2, run_sql_query_df, f2_mapping_xml_to_ui, f2_xml_data_parsing_additional_service_price, f2_xml_data_parsing_additional_service_price_based_on_category, validate_country_vat_number, validate_payment_status, validate_rating_score, display_validation_result_on_ui, input_data_validation, get_transport_company_config, validate_sum_vat_and_without_vat
+from Subpages.Expander.F2_expanders import show_expander_help, xsd_not_passed, show_expander_help_validation_process, display_rating_expander
+from Subpages.Operational.F2_operational_functions import adjust_df, get_utc_time_custom_string, get_warning_scenario, display_warning_f2, run_sql_query_df, f2_mapping_xml_to_ui, f2_xml_data_parsing_additional_service_price, f2_xml_data_parsing_additional_service_price_based_on_category, validate_country_vat_number, validate_payment_status, validate_rating_score, display_validation_result_on_ui, input_data_validation, get_transport_company_config, validate_sum_vat_and_without_vat, validate_item_ids, display_item_id_info_panel
 from Subpages.SQL.F2_SQL_queries import Sql1, Sql2,Sql3,Sql4
 
 
@@ -383,6 +383,8 @@ if upload is not None:
 
     result_validation_rating_score: dict = validate_rating_score(data_detail)
 
+    result_validation_item_ids: dict = validate_item_ids(data_detail["list"]["attribute"]["id"])
+
     result_validation_header_total_sum: dict = validate_sum_vat_and_without_vat(
         total_sum,
         total_sum_vat_excluded,
@@ -460,6 +462,12 @@ if upload is not None:
     }
 
     df_sql = pd.DataFrame(data_df)
+
+    # Sorting the MASTER DataFrame once after parsing
+    # All downstream queries and UI tables use consistent ordering
+    # Handle XML attributes where @id is not in ascending order
+    df_sql = df_sql.sort_values(by="item_id").reset_index(drop=True)
+
 
     # Creation of another DF for chart purposes
     df = adjust_df(
@@ -937,6 +945,12 @@ if upload is not None:
         display_df_index_hidden(df_avg_price_service)
     
 
+    with st.expander("SQL Queries 5 - Rating", icon=":material/star_half:"):
+        display_rating_expander(result_validation_rating_score, df_sql)
+
+
+
+
 
     
     # ==== UI ====
@@ -945,6 +959,9 @@ if upload is not None:
     ''
     ''
     st.write("##### Interactive table and charts:")
+
+    if not result_validation_item_ids["passed"]: 
+        display_item_id_info_panel(result_validation_item_ids)
 
     # The full filtering logic
     display_interactive_table_and_charts(df_sql, currency)
@@ -1097,6 +1114,11 @@ if upload is not None:
 
     date_string: str = get_utc_time_custom_string()
 
+    # Specifically due to dollar sign which needed to be escaped "USD": r"\$" due to markdown language
+    # This is reverting teh escaping back to visualize the sign correctly in the .txt
+    # \$ -> $
+    currency_unescaped = currency.replace("\\","")
+
     # change to UTF-8 symbol
     if w1_result:
         w1_badge = " ⚠︎"
@@ -1140,7 +1162,15 @@ if upload is not None:
         )
 
 
-    display_f2_rating_score_toast(result_validation_rating_score, TIME_SLEEP)
+    display_f2_rating_score_zero_reviews_toast(
+        result_validation_rating_score["invalid"]["having_score_no_review"],
+        TIME_SLEEP
+        )
+
+    display_f2_rating_score_bellow_one_toast(
+        result_validation_rating_score["invalid"]["score_below_one"],
+        TIME_SLEEP
+        )
 
 
     if not result_validation_header_total_sum["passed"]:
@@ -1154,6 +1184,9 @@ if upload is not None:
 
     if not result_validation_detail_total_sum_additional_services["passed"]:
         display_f2_vat_toast(result_validation_detail_total_sum_additional_services["text"], TIME_SLEEP)
+
+    if not result_validation_item_ids["passed"]:
+        display_f2_id_toast(result_validation_item_ids, TIME_SLEEP)
 
     # ------------------------------
 

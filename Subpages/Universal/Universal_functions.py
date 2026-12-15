@@ -93,6 +93,9 @@ def format_integer_number(value: int | float) -> str:
     return f"{value:,.0f}".replace(",", " ")
 
 
+def extract_keys_map_them_to_list(data: dict):
+    return list(map(str, data.keys()))
+
 # ===== STR list =====
 def strip_strings_in_list(data: list[str]) -> list[str]:
     return [item.strip() for item in data]

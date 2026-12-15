@@ -65,6 +65,16 @@ DF_CONFIG = {
         "format": DECIMALS,    
         "type": float            
     },
+    "average_rating": {
+        "df": "Avg rating ★",
+        "format": "{:,.1f}",    
+        "type": float            
+    },
+    "average_rating_count": {
+        "df": "Avg number of reviews",
+        "format": "{:,.1f}",    
+        "type": int            
+    },
     "additional_service": {
         "df": "Additional service", 
         "type": str,
@@ -100,6 +110,10 @@ DF_CONFIG = {
     },
     "count": {
         "df": "Count",
+        "type": int         
+    },
+    "count_items": {
+        "df": "Number of items",
         "type": int         
     },
     "delta": {

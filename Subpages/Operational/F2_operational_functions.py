@@ -5,7 +5,8 @@ import streamlit as st
 from datetime import datetime
 from pandas.io.formats.style import Styler
 from xml.etree.ElementTree import Element
-from Subpages.Resources_ui_objects import render_success_info, render_warning_info
+from Subpages.Universal.Universal_functions import singular_or_plural
+from Subpages.Resources_ui_objects import render_success_info, render_warning_info, render_info_info
 from Subpages.Data.F2_input_data import DF_CONFIG, F2_MAPPING_XML_TO_UI, F2_TRANSPORT_COMPANY_CONFIG
 
 
@@ -118,30 +119,160 @@ def validate_country_vat_number(data: dict) -> bool:
 def validate_rating_score(data: dict) -> dict:
 
     '''
-    - Result is input for function triggering toast notification
+    - Set of validations
+    - Resulting into dictionary having variety of combinations as the validations outcomes
+    - The dictionary is used for:
+        - Data search (SQL)
+        - UI which based on that triggers/activates/displayes widgets 
     '''
 
+    # Default set of structure
+    result = {
+        "valid": {
+            "no_score_no_review": {
+                "items": {},
+            },
+            "score_and_review": {
+                "items": {},        
+            },
+        },
+        "invalid": {
+           "having_score_no_review": {
+                "count_items": None,
+                "passed": True,
+                "sql_string": None,
+                "items": {}
+            },
+            "score_below_one": {
+                "count_items": None,
+                "passed": True,
+                "sql_string": None,  
+                "items": {},
+            }
+        },
+        "ui": {
+            "toggle": {
+                "include_items_having_zero_review_disabled": True
+            }
+        }
+    }
+
+
+    # Data extraction to variables
     item_id_list: list[int] = data["list"]["attribute"]["id"]
     score_list: list[float] = data["list"]["attribute"]["rating_score"]
-    count_list: list[float] = list(map(float, data["list"]["attribute"]["rating_count"]))
+    count_list: list[int] = list(map(int, data["list"]["attribute"]["rating_count"]))
 
-    result = {}
-
+    # Main loop logic validation
     for score, count, item_id  in zip(score_list, count_list, item_id_list):
-        if count == 0.00 and score > 0.00:
-            result[item_id] = {
+
+        if count == 0 and score > 0:         
+            result["invalid"]["having_score_no_review"]["items"][item_id]={
                 "score": score, 
                 "count": count
             }
 
-    if result:
-        result["number_of_items"] = len(result) 
-        result["passed"] = False
-        return result
+        elif count > 0 and score < 1:
+            result["invalid"]["score_below_one"]["items"][item_id]={
+                "score": score, 
+                "count": count
+            }
 
-    else:
-        result["passed"] = True
-        return result
+        elif count == 0 and score == 0:
+            result["valid"]["no_score_no_review"]["items"][item_id]={
+                "score": score, 
+                "count": count
+            }
+
+        else:
+            result["valid"]["score_and_review"]["items"][item_id]={
+                "score": score, 
+                "count": count
+            }
+
+
+    # Logical conditions based on the main loop result
+    has_no_score_no_review = result["valid"]["no_score_no_review"]["items"]
+    has_having_score_no_review = result["invalid"]["having_score_no_review"]["items"]
+    has_score_lower_than_one = result["invalid"]["score_below_one"]["items"]
+
+
+    if has_no_score_no_review or has_having_score_no_review:
+        result["ui"]["toggle"]["include_items_having_zero_review_disabled"] = False
+
+
+    if has_having_score_no_review:
+        result["invalid"]["having_score_no_review"]["count_items"] = len(has_having_score_no_review) 
+        result["invalid"]["having_score_no_review"]["passed"] = False
+        result["invalid"]["having_score_no_review"]["sql_string"] = ", ".join(map(str,  has_having_score_no_review.keys()))
+
+    if has_score_lower_than_one:
+        result["invalid"]["score_below_one"]["count_items"] = len(has_score_lower_than_one) 
+        result["invalid"]["score_below_one"]["passed"] = False
+        result["invalid"]["score_below_one"]["sql_string"] = ", ".join(map(str,  has_score_lower_than_one.keys()))
+   
+    return result
+
+
+def validate_item_ids(item_ids: list):
+
+    '''
+    - Validation of item IDs 
+    - Main data contract is defined in XSD (@id must be always unique, and between 1 to 30)
+    - This function controls inconsistency of IDs
+    '''
+
+    min_id =  min(item_ids)
+    max_id = max(item_ids)
+
+    expected = set(range(1, max_id + 1))
+    actual = set(item_ids)
+
+    missing = sorted(expected - actual)
+
+    result = {
+        "ids_count": len(item_ids),
+        "min": min_id,
+        "max": max_id,
+        "min_max": {
+            "same": False,
+            "passed": True
+        },
+        "is_min_1": {
+            "passed": True
+        },
+        "missing": {
+            "items": missing,
+            "count": len(missing),
+            "passed": True
+        },
+        "passed": True
+    }
+
+    # Condition 1
+    if min_id == max_id:
+        result["min_max"]["same"] = True
+
+        if result["ids_count"] != 1:
+            result["min_max"]["passed"] = False
+
+    # Condition 2
+    if min_id != 1:
+        result["is_min_1"]["passed"] = False
+
+    # Condition 3
+    if missing:
+        result["missing"]["passed"] = False    
+
+    # Final validation
+    if not all([
+        result["min_max"]["passed"],
+        result["is_min_1"]["passed"],
+        result["missing"]["passed"]
+    ]):
+        result["passed"] = False  
+
+    return result
 
 
 def validate_payment_status(data: dict) -> dict:
@@ -451,3 +582,46 @@ def get_utc_time_custom_string() -> str:
     
     return str(date_custom +" | " + day_custom_2 +" | " + time_custom + " UTC")
 
+# ===== UI =====
+def display_item_id_info_panel(data: dict):
+
+    id_count: int = data["ids_count"]
+    min_value: int = data["min"]
+    max_value: int = data["max"]
+    missing: list = data["missing"]["items"]
+    min_max_same: bool = data["min_max"]["same"]
+    is_min_1: bool = data["is_min_1"]["passed"]
+
+    text = f"""
+    Item ID **inconsistency**:
+    \n- Number of items: **{id_count}**
+    """
+
+    if not is_min_1:
+        append = f"""
+        \n- The ID sequence does **not** start with 1 (first ID: **{min_value}**).
+        """
+
+        text = text + append
+
+
+    if missing and not min_max_same:
+
+        number = data["missing"]["count"]
+
+        s = singular_or_plural(number)
+
+        missing  = ", ".join(map(str,  missing))
+
+        SPACE = "&nbsp;&nbsp;"
+
+        append = f"""
+        \n- The range between the lowest and highest IDs (**{min_value}-{max_value}**) contains **{number} missing ID{s}**{SPACE}-{SPACE}{missing}  
+        """
+
+        text = text + append
+
+    # UI
+    st.write("")
+    render_info_info(text)
+    st.write("")
