@@ -364,7 +364,7 @@ def display_interactive_table_and_charts(df:pd.DataFrame, currency: str) -> pd.D
 
     # Toggle - Item ID
     toggle_item_id = st.toggle(
-        "Item ID",
+        "Item ID & Condition",
         key="key_toggle_item_id_f2_interactive_table"
         )
 
