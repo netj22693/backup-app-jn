@@ -339,8 +339,8 @@ XML_SCENARIO_1 = """<?xml version="1.0" encoding="UTF-8"?>
 		<currency>EUR</currency>
 		<total_price>
 			<products>
-				<vat_included>13170.61</vat_included>
-				<vat_excluded>11144.94</vat_excluded>
+				<vat_included>13195.60</vat_included>
+				<vat_excluded>11119.95</vat_excluded>
 			</products>
 			<services>
 				<vat_included>438.58</vat_included>
@@ -517,8 +517,8 @@ XML_SCENARIO_1 = """<?xml version="1.0" encoding="UTF-8"?>
 			<name>RT8 6GB/256GB</name>
 			<specification>Orange</specification>
 			<price>
-				<vat_included>353.91</vat_included>
-				<vat_excluded>378.90</vat_excluded>
+				<vat_included>378.90</vat_included>
+				<vat_excluded>353.91</vat_excluded>
 			</price>
 		</product>
 		<additional_service>
@@ -723,8 +723,8 @@ XML_SCENARIO_2 = """<?xml version="1.0" encoding="UTF-8"?>
 		<currency>EUR</currency>
 		<total_price>
 			<products>
-				<vat_included>13230.51</vat_included>
-				<vat_excluded>11195.28</vat_excluded>
+				<vat_included>13255.50</vat_included>
+				<vat_excluded>11170.29</vat_excluded>
 			</products>
 			<services>
 				<vat_included>441.70</vat_included>
@@ -901,8 +901,8 @@ XML_SCENARIO_2 = """<?xml version="1.0" encoding="UTF-8"?>
 			<name>RT8 6GB/256GB</name>
 			<specification>Orange</specification>
 			<price>
-				<vat_included>353.91</vat_included>
-				<vat_excluded>378.90</vat_excluded>
+				<vat_included>378.90</vat_included>
+				<vat_excluded>353.91</vat_excluded>
 			</price>
 		</product>
 		<additional_service>
@@ -1638,6 +1638,814 @@ XML_SCENARIO_3 = """<?xml version="1.0" encoding="UTF-8"?>
 	</detail>
 </invoice>
 """
+
+XML_SCENARIO_4 = """<?xml version='1.0' encoding='utf-8'?>
+<invoice>
+	<header>
+		<invoice_number>INV-168810</invoice_number>
+		<timestamp>2026-12-02T09:00:00Z</timestamp>
+		<customer>ABC s.r.o.</customer>
+		<vat_number>ATU97635206</vat_number>
+		<payment_status>Paid</payment_status>
+		<currency>USD</currency>
+		<total_price>
+			<products>
+				<vat_included>9039.46</vat_included>
+				<vat_excluded>7630.06</vat_excluded>
+			</products>
+			<services>
+				<vat_included>313.19</vat_included>
+				<vat_excluded>263.19</vat_excluded>
+			</services>
+		</total_price>
+		<transport>
+			<company>ups</company>
+			<country_code>AT</country_code>
+		</transport>
+	</header>
+	<detail id="1" item_condition="New">
+		<category>PCsAndLaptops</category>
+		<product>
+			<brand>HP</brand>
+			<name>ProBook 4 G1</name>
+			<price>
+				<vat_included>1477.34</vat_included>
+				<vat_excluded>1241.46</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>Insurance</type>
+			<price>
+				<vat_included>114.22</vat_included>
+				<vat_excluded>95.98</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="0" count="0"/>
+	</detail>
+	<detail id="2" item_condition="OpenBox">
+		<category>MajorAppliances</category>
+		<product>
+			<brand>Siguro</brand>
+			<name>SmartCare Slim F710W</name>
+			<price>
+				<vat_included>334.25</vat_included>
+				<vat_excluded>276.23</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>Insurance</type>
+			<price>
+				<vat_included>54.28</vat_included>
+				<vat_excluded>45.62</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="4.7" count="0"/>
+	</detail>
+	<detail id="3" item_condition="OpenBox">
+		<category>TV</category>
+		<product>
+			<brand>Samsung</brand>
+			<name>The Frame QE32LS03C</name>
+			<specification>32"</specification>
+			<price>
+				<vat_included>351.63</vat_included>
+				<vat_excluded>295.48</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>None</type>
+			<price>
+				<vat_included>0.00</vat_included>
+				<vat_excluded>0.00</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="0" count="0"/>
+	</detail>
+	<detail id="4" item_condition="Used">
+		<category>Gaming</category>
+		<product>
+			<brand>Millennium</brand>
+			<name>Arcade Neo</name>
+			<specification>retro console</specification>
+			<price>
+				<vat_included>49.83</vat_included>
+				<vat_excluded>41.87</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>Insurance</type>
+			<price>
+				<vat_included>5.43</vat_included>
+				<vat_excluded>4.56</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="4" count="1"/>
+	</detail>
+	<detail id="5" item_condition="New">
+		<category>PCsAndLaptops</category>
+		<product>
+			<brand>HP</brand>
+			<name>ProBook X360 435 G10</name>
+			<specification>13.3FHD TS R7-7730U 2X16GB 1TB W11P 3/3/3</specification>
+			<price>
+				<vat_included>1778.21</vat_included>
+				<vat_excluded>1494.30</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>None</type>
+			<price>
+				<vat_included>0.00</vat_included>
+				<vat_excluded>0.00</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="0.4" count="12"/>
+	</detail>
+	<detail id="6" item_condition="New">
+		<category>MobilePhones</category>
+		<product>
+			<brand>Samsung</brand>
+			<name>Galaxy S26 12GB/256GB</name>
+			<specification>Cobalt Violet</specification>
+			<price>
+				<vat_included>743.61</vat_included>
+				<vat_excluded>624.88</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>ExtendedWarranty</type>
+			<price>
+				<vat_included>52.05</vat_included>
+				<vat_excluded>43.74</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="4.8" count="128"/>
+	</detail>
+	<detail id="7" item_condition="OpenBox">
+		<category>Tablets</category>
+		<product>
+			<brand>Apple</brand>
+			<name>iPad 11" 128GB</name>
+			<specification>WiFi Silver 2025</specification>
+			<price>
+				<vat_included>499.27</vat_included>
+				<vat_excluded>419.55</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>ExtendedWarranty</type>
+			<price>
+				<vat_included>33.27</vat_included>
+				<vat_excluded>27.97</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="4.8" count="0"/>
+	</detail>
+	<detail id="8" item_condition="Used">
+		<category>Tablets</category>
+		<product>
+			<brand>Apple</brand>
+			<name>iPad 11" 128GB</name>
+			<specification>WiFi Silver 2025</specification>
+			<price>
+				<vat_included>499.27</vat_included>
+				<vat_excluded>419.55</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>None</type>
+			<price>
+				<vat_included>0.00</vat_included>
+				<vat_excluded>0.00</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="4.8" count="0"/>
+	</detail>
+	<detail id="9" item_condition="New">
+		<category>Tablets</category>
+		<product>
+			<brand>Oukitel</brand>
+			<name>RT8 6GB/256GB</name>
+			<specification>Orange</specification>
+			<price>
+				<vat_included>411.33</vat_included>
+				<vat_excluded>384.20</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>None</type>
+			<price>
+				<vat_included>0.00</vat_included>
+				<vat_excluded>0.00</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="3.5" count="4"/>
+	</detail>
+	<detail id="10" item_condition="Used">
+		<category>TV</category>
+		<product>
+			<brand>LG</brand>
+			<name>27LX6TDGA StanbyME 2</name>
+			<specification>27"</specification>
+			<price>
+				<vat_included>890.08</vat_included>
+				<vat_excluded>747.97</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>Insurance</type>
+			<price>
+				<vat_included>23.29</vat_included>
+				<vat_excluded>19.57</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="5" count="0"/>
+	</detail>
+	<detail id="11" item_condition="New">
+		<category>MajorAppliances</category>
+		<product>
+			<brand>Xiaomi</brand>
+			<name>Smart Air Purifier 4 Pro</name>
+			<price>
+				<vat_included>230.04</vat_included>
+				<vat_excluded>193.31</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>Insurance</type>
+			<price>
+				<vat_included>13.02</vat_included>
+				<vat_excluded>10.94</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="4.9" count="29"/>
+	</detail>
+	<detail id="12" item_condition="New">
+		<category>Gaming</category>
+		<product>
+			<brand>HyperX</brand>
+			<name>Cloud Earbuds III S</name>
+			<specification>Red</specification>
+			<price>
+				<vat_included>65.03</vat_included>
+				<vat_excluded>54.65</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>ExtendedWarranty</type>
+			<price>
+				<vat_included>3.39</vat_included>
+				<vat_excluded>2.84</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="0" count="0"/>
+	</detail>
+	<detail id="13" item_condition="New">
+		<category>Gaming</category>
+		<product>
+			<brand>HyperX</brand>
+			<name>Cloud Flight 2</name>
+			<specification>Wireless Lavender Gaming Headset</specification>
+			<price>
+				<vat_included>139.93</vat_included>
+				<vat_excluded>117.59</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>ExtendedWarranty</type>
+			<price>
+				<vat_included>14.24</vat_included>
+				<vat_excluded>11.97</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="0" count="0"/>
+	</detail>
+	<detail id="14" item_condition="OpenBox">
+		<category>PCsAndLaptops</category>
+		<product>
+			<brand>HP</brand>
+			<name>DeskJet 2910</name>
+			<price>
+				<vat_included>40.06</vat_included>
+				<vat_excluded>33.66</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>None</type>
+			<price>
+				<vat_included>0.00</vat_included>
+				<vat_excluded>0.00</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="3.7" count="0"/>
+	</detail>
+	<detail id="16" item_condition="New">
+		<category>MobilePhones</category>
+		<product>
+			<brand>Google</brand>
+			<name>Pixel 11 256GB</name>
+			<specification>Frost</specification>
+			<price>
+				<vat_included>758.83</vat_included>
+				<vat_excluded>637.67</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>None</type>
+			<price>
+				<vat_included>0.00</vat_included>
+				<vat_excluded>0.00</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="4.2" count="0"/>
+	</detail>
+	<detail id="17" item_condition="Used">
+		<category>MobilePhones</category>
+		<product>
+			<brand>Samsung</brand>
+			<name>Galaxy S26 12GB/256GB</name>
+			<specification>Cobalt Violet</specification>
+			<price>
+				<vat_included>770.75</vat_included>
+				<vat_excluded>647.69</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>None</type>
+			<price>
+				<vat_included>0.00</vat_included>
+				<vat_excluded>0.00</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="0.5" count="2"/>
+	</detail>
+</invoice>
+"""
+
+XML_SCENARIO_5 = """<?xml version="1.0" encoding="utf-8"?>
+<invoice>
+	<header>
+		<invoice_number>INV-627819</invoice_number>
+		<timestamp>2026-12-02T09:00:00Z</timestamp>
+		<customer>ABC s.r.o.</customer>
+		<vat_number>SK4563728911</vat_number>
+		<payment_status>Paid</payment_status>
+		<currency>EUR</currency>
+		<total_price>
+			<products>
+				<vat_included>9761.32</vat_included>
+				<vat_excluded>8214.22</vat_excluded>
+			</products>
+			<services>
+				<vat_included>296.40</vat_included>
+				<vat_excluded>296.40</vat_excluded>
+			</services>
+		</total_price>
+		<transport>
+			<company>gls</company>
+			<country_code>SK</country_code>
+		</transport>
+	</header>
+	<detail id="2" item_condition="OpenBox">
+		<category>MajorAppliances</category>
+		<product>
+			<brand>Siguro</brand>
+			<name>SmartCare Slim F710W</name>
+			<price>
+				<vat_included>308.23</vat_included>
+				<vat_excluded>254.73</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>Insurance</type>
+			<price>
+				<vat_included>50.05</vat_included>
+				<vat_excluded>42.07</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="4.7" count="0"/>
+	</detail>
+	<detail id="3" item_condition="OpenBox">
+		<category>TV</category>
+		<product>
+			<brand>Samsung</brand>
+			<name>The Frame QE32LS03C</name>
+			<specification>32"</specification>
+			<price>
+				<vat_included>324.26</vat_included>
+				<vat_excluded>272.48</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>None</type>
+			<price>
+				<vat_included>0.00</vat_included>
+				<vat_excluded>0.00</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="0" count="0"/>
+	</detail>
+	<detail id="4" item_condition="Used">
+		<category>Gaming</category>
+		<product>
+			<brand>Millennium</brand>
+			<name>Arcade Neo</name>
+			<specification>retro console</specification>
+			<price>
+				<vat_included>45.95</vat_included>
+				<vat_excluded>38.61</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>Insurance</type>
+			<price>
+				<vat_included>5.01</vat_included>
+				<vat_excluded>4.21</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="4" count="1"/>
+	</detail>
+	<detail id="5" item_condition="New">
+		<category>PCsAndLaptops</category>
+		<product>
+			<brand>HP</brand>
+			<name>ProBook X360 435 G10</name>
+			<specification>13.3FHD TS R7-7730U 2X16GB 1TB W11P 3/3/3</specification>
+			<price>
+				<vat_included>1639.79</vat_included>
+				<vat_excluded>1377.98</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>None</type>
+			<price>
+				<vat_included>0.00</vat_included>
+				<vat_excluded>0.00</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="0.4" count="12"/>
+	</detail>
+	<detail id="6" item_condition="New">
+		<category>MobilePhones</category>
+		<product>
+			<brand>Samsung</brand>
+			<name>Galaxy S26 12GB/256GB</name>
+			<specification>Cobalt Violet</specification>
+			<price>
+				<vat_included>685.73</vat_included>
+				<vat_excluded>576.24</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>ExtendedWarranty</type>
+			<price>
+				<vat_included>48.00</vat_included>
+				<vat_excluded>40.34</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="4.8" count="128"/>
+	</detail>
+	<detail id="7" item_condition="OpenBox">
+		<category>Tablets</category>
+		<product>
+			<brand>Apple</brand>
+			<name>iPad 11" 128GB</name>
+			<specification>WiFi Silver 2025</specification>
+			<price>
+				<vat_included>460.41</vat_included>
+				<vat_excluded>386.89</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>ExtendedWarranty</type>
+			<price>
+				<vat_included>30.68</vat_included>
+				<vat_excluded>25.79</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="4.8" count="0"/>
+	</detail>
+	<detail id="8" item_condition="Used">
+		<category>Tablets</category>
+		<product>
+			<brand>Apple</brand>
+			<name>iPad 11" 128GB</name>
+			<specification>WiFi Silver 2025</specification>
+			<price>
+				<vat_included>460.41</vat_included>
+				<vat_excluded>386.89</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>None</type>
+			<price>
+				<vat_included>0.00</vat_included>
+				<vat_excluded>0.00</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="4.8" count="0"/>
+	</detail>
+	<detail id="9" item_condition="New">
+		<category>Tablets</category>
+		<product>
+			<brand>Oukitel</brand>
+			<name>RT8 6GB/256GB</name>
+			<specification>Orange</specification>
+			<price>
+				<vat_included>379.31</vat_included>
+				<vat_excluded>354.29</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>None</type>
+			<price>
+				<vat_included>0.00</vat_included>
+				<vat_excluded>0.00</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="3.5" count="4"/>
+	</detail>
+	<detail id="10" item_condition="Used">
+		<category>TV</category>
+		<product>
+			<brand>LG</brand>
+			<name>27LX6TDGA StanbyME 2</name>
+			<specification>27"</specification>
+			<price>
+				<vat_included>820.80</vat_included>
+				<vat_excluded>689.75</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>Insurance</type>
+			<price>
+				<vat_included>21.48</vat_included>
+				<vat_excluded>18.05</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="5" count="0"/>
+	</detail>
+	<detail id="11" item_condition="New">
+		<category>MajorAppliances</category>
+		<product>
+			<brand>Xiaomi</brand>
+			<name>Smart Air Purifier 4 Pro</name>
+			<price>
+				<vat_included>212.13</vat_included>
+				<vat_excluded>178.26</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>Insurance</type>
+			<price>
+				<vat_included>12.01</vat_included>
+				<vat_excluded>10.09</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="4.9" count="29"/>
+	</detail>
+	<detail id="12" item_condition="New">
+		<category>Gaming</category>
+		<product>
+			<brand>HyperX</brand>
+			<name>Cloud Earbuds III S</name>
+			<specification>Red</specification>
+			<price>
+				<vat_included>59.97</vat_included>
+				<vat_excluded>50.40</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>ExtendedWarranty</type>
+			<price>
+				<vat_included>3.13</vat_included>
+				<vat_excluded>2.62</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="0" count="0"/>
+	</detail>
+	<detail id="13" item_condition="New">
+		<category>Gaming</category>
+		<product>
+			<brand>HyperX</brand>
+			<name>Cloud Flight 2</name>
+			<specification>Wireless Lavender Gaming Headset</specification>
+			<price>
+				<vat_included>129.04</vat_included>
+				<vat_excluded>108.44</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>ExtendedWarranty</type>
+			<price>
+				<vat_included>13.13</vat_included>
+				<vat_excluded>11.04</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="0" count="0"/>
+	</detail>
+	<detail id="14" item_condition="OpenBox">
+		<category>PCsAndLaptops</category>
+		<product>
+			<brand>HP</brand>
+			<name>DeskJet 2910</name>
+			<price>
+				<vat_included>31.04</vat_included>
+				<vat_excluded>67.00</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>None</type>
+			<price>
+				<vat_included>0.00</vat_included>
+				<vat_excluded>0.00</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="3.7" count="0"/>
+	</detail>
+	<detail id="16" item_condition="New">
+		<category>MobilePhones</category>
+		<product>
+			<brand>Google</brand>
+			<name>Pixel 11 256GB</name>
+			<specification>Frost</specification>
+			<price>
+				<vat_included>699.76</vat_included>
+				<vat_excluded>588.03</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>None</type>
+			<price>
+				<vat_included>0.00</vat_included>
+				<vat_excluded>0.00</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="4.2" count="0"/>
+	</detail>
+	<detail id="17" item_condition="Used">
+		<category>MobilePhones</category>
+		<product>
+			<brand>Samsung</brand>
+			<name>Galaxy S26 12GB/256GB</name>
+			<specification>Cobalt Violet</specification>
+			<price>
+				<vat_included>597.27</vat_included>
+				<vat_excluded>597.27</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>None</type>
+			<price>
+				<vat_included>0.00</vat_included>
+				<vat_excluded>0.00</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="0.5" count="2"/>
+	</detail>
+	<detail id="18" item_condition="New">
+		<category>MajorAppliances</category>
+		<product>
+			<brand>Xiaomi</brand>
+			<name>Smart Air Purifier 4 Compact</name>
+			<specification>230 m3/h, HEPA filter</specification>
+			<price>
+				<vat_included>89.78</vat_included>
+				<vat_excluded>74.20</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>Insurance</type>
+			<price>
+				<vat_included>9.99</vat_included>
+				<vat_excluded>8.26</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="4.6" count="183"/>
+	</detail>
+	<detail id="19" item_condition="New">
+		<category>MobilePhones</category>
+		<product>
+			<brand>Samsung</brand>
+			<name>Galaxy A56 8GB/256GB</name>
+			<specification>Awesome Graphite 6.7-inch AMOLED, 5G</specification>
+			<price>
+				<vat_included>352.30</vat_included>
+				<vat_excluded>291.16</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>ExtendedWarranty</type>
+			<price>
+				<vat_included>14.99</vat_included>
+				<vat_excluded>12.39</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="4.8" count="371"/>
+	</detail>
+	<detail id="20" item_condition="OpenBox">
+		<category>PCsAndLaptops</category>
+		<product>
+			<brand>HP</brand>
+			<name>LaserJet MFP M234dw</name>
+			<specification>Monochrome laser multifunction printer, Wi-Fi</specification>
+			<price>
+				<vat_included>155.10</vat_included>
+				<vat_excluded>128.18</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>Insurance</type>
+			<price>
+				<vat_included>7.99</vat_included>
+				<vat_excluded>6.60</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="4.7" count="217"/>
+	</detail>
+	<detail id="21" item_condition="Used">
+		<category>PCsAndLaptops</category>
+		<product>
+			<brand>HP</brand>
+			<name>LaserJet M110w</name>
+			<specification>Monochrome laser printer, Wi-Fi</specification>
+			<price>
+				<vat_included>97.95</vat_included>
+				<vat_excluded>80.95</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>None</type>
+			<price>
+				<vat_included>0.00</vat_included>
+				<vat_excluded>0.00</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="4.6" count="243"/>
+	</detail>
+	<detail id="22" item_condition="New">
+		<category>MajorAppliances</category>
+		<product>
+			<brand>Xiaomi</brand>
+			<name>Smart Air Purifier 4 Pro</name>
+			<specification>500 m3/h, smart air purifier</specification>
+			<price>
+				<vat_included>215.92</vat_included>
+				<vat_excluded>251.99</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>Insurance</type>
+			<price>
+				<vat_included>11.99</vat_included>
+				<vat_excluded>9.91</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="4.6" count="118"/>
+	</detail>
+	<detail id="28" item_condition="New">
+		<category>MobilePhones</category>
+		<product>
+			<brand>Samsung</brand>
+			<name>Galaxy A57 5G 8GB/256GB</name>
+			<specification> Icyblue, 6.7-inch AMOLED, 5G</specification>
+			<price>
+				<vat_included>469.11</vat_included>
+				<vat_excluded>387.69</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>ExtendedWarranty</type>
+			<price>
+				<vat_included>16.52</vat_included>
+				<vat_excluded>16.52</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="4.9" count="142"/>
+	</detail>
+	<detail id="29" item_condition="New">
+		<category>PCsAndLaptops</category>
+		<product>
+			<brand>HP</brand>
+			<name>ProBook 4 G1</name>
+			<price>
+				<vat_included>1362.34</vat_included>
+				<vat_excluded>1144.82</vat_excluded>
+			</price>
+		</product>
+		<additional_service>
+			<type>Insurance</type>
+			<price>
+				<vat_included>105.33</vat_included>
+				<vat_excluded>88.51</vat_excluded>
+			</price>
+		</additional_service>
+		<customer_review score="0" count="0"/>
+	</detail>
+</invoice>
+"""
+
+
 
 # Description of XSD rules
 XSD_STRUCTURE_RULES_HEADER = """

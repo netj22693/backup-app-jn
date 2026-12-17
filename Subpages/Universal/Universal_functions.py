@@ -48,13 +48,20 @@ def adjust_index_in_df(df: pd.DataFrame, operation: str = "PLUS", num: int = 1) 
     return df
 
 
-def display_df_index_hidden(df: pd.DataFrame):
+def display_df_index_hidden(df: pd.DataFrame, column = None):
 
     '''
-    Simple wrapper
+    - Simple wrapper to display DF
     '''
 
-    st.dataframe(
+    prefix = (
+        column
+        if column is not None
+        else st
+    )
+
+
+    prefix.dataframe(
         df,
         hide_index=True,
         width="stretch"

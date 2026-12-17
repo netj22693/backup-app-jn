@@ -3,11 +3,11 @@ import pandas as pd
 from Subpages.Resources import Assets
 from Subpages.Resources_ui import UiConfigAndIcons
 from Subpages.Resources_ui_objects import render_error_info, render_link_button, render_info_info
-from Subpages.Universal.Charts import create_bar_chart
+from Subpages.Universal.Charts import create_bar_chart, create_pie_chart
 from Subpages.Universal.Universal_functions import singular_or_plural, display_df_index_hidden
 from Subpages.Data.F2_input_data import DF_CONFIG
-from Subpages.SQL.F2_SQL_queries import Sql5
-from Subpages.Operational.F2_operational_functions import display_df_exclude_hidden_columns, adjust_df, run_sql_query_df
+from Subpages.SQL.F2_SQL_queries import Sql5, Sql6
+from Subpages.Operational.F2_operational_functions import display_df_exclude_hidden_columns, adjust_df, run_sql_query_df, create_multiselect_options
 
 def show_expander_help():
 
@@ -58,11 +58,31 @@ def show_expander_help():
 def show_expander_help_validation_process():
     
     st.write("""
-    - Validation if **sum of detail** line values **equals to** value in **header**
-    - Some calculations & analytics dashboards bellow are based on header value and some on detail values
-    - Important to have the two XML segments in sync or **display warning**
+    **Some** calculations & analytics dashboards are **based on header** values and **some on detai**l values. If not in sync **warnings are displayed**.
     """)
 
+    st.write("")
+    st.write("""
+    1) Header vs detail
+        - Validation if **header** value **equal to sum of detail** lines
+        - Both VAT included and VAT excluded 
+    """)
+
+    st.write("""
+    2) Prices VAT included and VAT excluded
+        - Validation if **header** value **VAT included is higher than VAT excluded**
+        - Validation if **sum of detail** values **VAT included is higher than VAT excluded**
+    """)
+
+    st.write("""
+    3) Prices VAT included and VAT excluded - detail
+        - Validation if **detail line** value **VAT included is higher than VAT excluded**
+    """)
+
+    st.write("")
+    st.image("Pictures/Function_2/F2_validation_help_v2.svg")
+
+    st.write("")
     st.write("""
     - More info about the XML design and principle:
     """)
@@ -73,7 +93,6 @@ def show_expander_help_validation_process():
         url= Assets.Links.App.f2_xml_xsd          
     )
 
-    st.image("Pictures/Function_1/F2_validation_help.svg")
 
 
 # ==== XSD not passed ====
@@ -220,3 +239,68 @@ def display_rating_expander(data: dict, df_sql: pd.DataFrame):
                 "Avg rating ★"
             )
         )
+
+
+# ===== SQL 6 - Expander item condition =====
+
+def display_item_condition_expander(df_sql: pd.DataFrame, number_products: int):
+
+    category_options: list = create_multiselect_options(df_sql, "category")
+
+    df_overall: pd.DataFrame = run_sql_query_df(
+            Sql6.get_sql_query_item_condition_by_category(),
+            df_sql
+        )
+
+
+    # UI
+    st.write(f"- No. of items: **{number_products}**")
+
+    col1, col2 = st.columns(2)
+
+    display_df_index_hidden(
+        adjust_df(df_overall),
+        col1
+    )
+
+    col2.plotly_chart(
+        create_pie_chart(
+            df_overall,
+            "item_condition",
+            "count"
+        ),
+        width = 280,
+        height = 280
+    )
+
+    # ===== Split based on categories =====
+    tabs = st.tabs(category_options)
+
+    for tab, item in zip(tabs, category_options):
+        with tab:
+
+            df: pd.DataFrame = run_sql_query_df(
+                    Sql6.get_sql_query_item_condition_by_category(item),
+                    df_sql
+                )
+
+            # UI
+            st.write(f"- No. of items: **{df['count'].sum()}**")
+            
+            col1, col2 = st.columns(2)
+
+            display_df_index_hidden(
+                adjust_df(df),
+                col1
+            )
+
+            col2.plotly_chart(
+                create_pie_chart(
+                    df,
+                    "item_condition",
+                    "count"
+                ),
+                key = f"f2_expander_sql6_pie_chart_{item}",
+                width = 280,
+                height = 280
+            )

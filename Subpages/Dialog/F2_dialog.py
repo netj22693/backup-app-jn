@@ -16,7 +16,7 @@ def display_f2_price_with_vat_toast(time_sleep: float | int):
     time.sleep(time_sleep)
 
     st.toast(
-        f"Invoice data validation **not** passed. Affected visualizations **are marked**.",
+        f"Validation (1) **not** passed. Data inconsistency. Affected visualizations **are marked**.",
         duration= UiConfigAndIcons.Toasts.duration["read_and_find"],
         icon= UiConfigAndIcons.Toasts.warning
     )
@@ -90,7 +90,11 @@ def display_f2_payment_toast(state: str, time_sleep: float | int):
             icon= config["icon"]
         )
 
-def display_f2_vat_toast(text: str, time_sleep: float | int):
+def display_f2_warning_toast(text: str, time_sleep: float | int):
+
+    '''
+    - Generic toast where text comes built already from validation function
+    '''
 
     time.sleep(time_sleep)
 

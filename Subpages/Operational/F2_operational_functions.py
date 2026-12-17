@@ -2,9 +2,11 @@ import time
 import pandas as pd
 import pandasql as ps
 import streamlit as st
+from typing import Literal
 from datetime import datetime
 from pandas.io.formats.style import Styler
 from xml.etree.ElementTree import Element
+from Subpages.Resources_ui import UiConfigAndIcons
 from Subpages.Universal.Universal_functions import singular_or_plural
 from Subpages.Resources_ui_objects import render_success_info, render_warning_info, render_info_info
 from Subpages.Data.F2_input_data import DF_CONFIG, F2_MAPPING_XML_TO_UI, F2_TRANSPORT_COMPANY_CONFIG
@@ -37,7 +39,7 @@ def input_data_validation(
 
     '''
     - Input float always 2 decimals that is set in XSD
-    - round() - easy workaround
+    - round() - simple workaround
     - Float sometimes does from 100.23 -> 10.2222249 and then the validation fails, even if data input is ok
     '''
 
@@ -338,13 +340,22 @@ def validate_sum_vat_and_without_vat(
         vat_included: float,
         vat_excluded: float,
         what_clarify: str,
-        xml_level: str
+        xml_element: Literal["header", "detail"],
+        currency: str
         ) -> dict:
 
+    '''
+    - Input float always 2 decimals that is set in XSD
+    - round() - simple workaround
+    - Float sometimes does from 100.23 -> 10.2222249 and then the validation fails, even if data input is ok
+    '''
+    
+    xml_element_capitalized = xml_element.capitalize()
 
     result_dict = {
         "passed": True,
-        "text": None
+        "text": None,
+        "app_text": f"{xml_element_capitalized} - Passed"
     }
 
     # In case specifically no <additional_services> at all (allowed in XSD 0.00)
@@ -353,24 +364,115 @@ def validate_sum_vat_and_without_vat(
         return result_dict
 
 
-    result = vat_included - vat_excluded
+    result = round(vat_included, 2) - round(vat_excluded, 2)
 
     if result > 0:
         return result_dict
 
     else:
         if result < 0:
-            interpretation = "higher"
+            interpretation = "is **higher** than VAT included."
     
         else:
-            interpretation = "equals"
+            interpretation = "**equals** to VAT included."
 
 
         result_dict["passed"] = False
-        result_dict["text"] = f"XML **{xml_level}** - Total sum of **{what_clarify}** VAT excluded value **{interpretation}** to VAT included"
+        result_dict["text"] = f"Validation (2) **not** passed. XML **{xml_element}**: Total sum of **{what_clarify}** VAT excluded {interpretation}"
+
+        icon_1 = ":material/add_circle:"
+        icon_2 = ":material/remove_circle:"
+
+        result_dict["app_text"] = f"""
+        {xml_element_capitalized} - Not Passed - VAT excluded {interpretation}
+        - VAT included {icon_1} : **{vat_included}** {currency}
+        - VAT excluded {icon_2} : **{vat_excluded}** {currency}
+        """
        
     return result_dict
 
+
+def validate_item_price_vat_without_vat(
+    vat_included: list[float],
+    vat_excluded: list[float],
+    item_ids: list[int],
+    brands: list[str],
+    product_name: list[str],
+    domain: str
+    ) -> dict:
+
+    '''
+    - Input float always 2 decimals that is set in XSD
+    - round() - simple workaround
+    - Float sometimes does from 100.23 -> 10.2222249 and then the validation fails, even if data input is ok
+    ''' 
+
+    df = pd.DataFrame(columns=[
+        "item_id",
+        "brand",
+        "product",
+        f"vat_included",
+        f"vat_excluded",
+        f"vat_excluded_higher",
+        f"vat_excluded_equal",
+    ])
+
+    # Not taken from UiConfigAndIcons (to keep it as UTF-8)
+    icon = "⚠︎"
+
+    for item_id, vat_inc, vat_exc, brand, product in zip(
+        item_ids,
+        vat_included,
+        vat_excluded,
+        brands,
+        product_name
+        ):
+
+        vat_inc = round(vat_inc, 2)
+        vat_exc = round(vat_exc, 2)
+
+        if vat_inc == vat_exc:
+
+            # If service not purchased 0.00 is valid result
+            # This condition includes only values > 0
+            if vat_inc > 0:
+                df.loc[len(df)] = [
+                    item_id,
+                    brand,
+                    product,
+                    vat_inc,
+                    vat_exc,
+                    "",
+                    icon
+                ]
+
+        elif vat_inc < vat_exc:
+            df.loc[len(df)] = [
+                item_id,
+                brand,
+                product,
+                vat_inc,
+                vat_exc,
+                icon,
+                ""
+            ]
+
+    result = {
+        "df": df,
+        "passed": True,
+        "app_text": "Passed"
+    }
+
+
+    if not df.empty:
+        number = df["item_id"].count()
+        s = singular_or_plural(number)
+
+        result["passed"] = False
+        result["app_text"] = "Not passed" 
+        result["toast_text"] = f"Validation (3) - **{domain}**. There is **{number} item{s}** where **VAT excluded** value is inconsistent."
+
+    return result
 
 # ======= Logic of F2 warning UI info ======
 
@@ -583,6 +685,18 @@ def get_utc_time_custom_string() -> str:
     return str(date_custom +" | " + day_custom_2 +" | " + time_custom + " UTC")
 
 # ===== UI =====
+
+def determin_validation_icon(items: list) -> str:
+
+    icon = (
+        UiConfigAndIcons.InfoText.success
+        if all(items)
+        else UiConfigAndIcons.InfoText.warning
+    )
+
+    return icon
+
+
 def display_item_id_info_panel(data: dict):
 
     id_count: int = data["ids_count"]

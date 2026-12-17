@@ -330,3 +330,32 @@ class Sql5:
         """
 
         return query
+
+
+class Sql6:
+    
+    def get_sql_query_item_condition_by_category(category: str | None = None) -> str:
+
+        where_condition = (
+            f"WHERE category = '{category}'"
+            if category is not None
+            else ""
+        )
+
+        query = f"""
+        SELECT
+            item_condition,
+            count(*) as "count"
+        
+        FROM
+            data_table_sql
+
+        {where_condition}
+
+        GROUP BY 
+            item_condition
+
+        ORDER BY
+            count DESC
+        """
+        return query

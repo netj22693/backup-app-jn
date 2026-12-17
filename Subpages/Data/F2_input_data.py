@@ -3,16 +3,19 @@ from Subpages.Resources_ui import UiConfigAndIcons
 # ===== UI =====
 
 F2_UI_CONFIG = {
-    "time_sleep": 1.7,
+    "time_sleep": 1.2,
     "schema_validation": {
         "spinner": "Schema validation"
     },
-    "invoice_validation_total_sum": {
+    "invoice_validation_header_detail": {
         "spinner": "Value validation"
     },
-    "invoice_validation_total_sum_services": {
+    "invoice_validation_prices_vat": {
         "spinner": "Value validation"
-    },   
+    },  
+    "invoice_validation_prices_vat_detail":{
+        "spinner": "Value validation"
+    }
 }
 
 
@@ -212,6 +215,25 @@ DF_CONFIG = {
             "s1": True,
             "r1": True, 
         }   
+    },
+    # DF Validation
+    "vat_included": {
+        "df": "VAT included",
+        "format": DECIMALS,
+        "type": float
+    },
+    "vat_excluded": {
+        "df": "VAT excluded",
+        "format": DECIMALS,
+        "type": float
+    },
+    "vat_excluded_higher": {
+        "df": "Higher",
+        "type": str
+    },
+    "vat_excluded_equal": {
+        "df": "Equal",
+        "type": str
     },
 }
 

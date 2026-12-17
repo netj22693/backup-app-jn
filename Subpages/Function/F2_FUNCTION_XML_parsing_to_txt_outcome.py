@@ -5,15 +5,15 @@ import time
 from Subpages.Resources_ui import UiConfigAndIcons
 from Subpages.Resources_ui_objects import render_success_info, render_info_info
 from Subpages.Data.F2_input_data import F2_UI_CONFIG, XPATH
-from Subpages.Dialog.F2_dialog import close_function_f2, display_f2_price_with_vat_toast, display_f2_payment_toast, display_f2_vat_number_toast, display_f2_vat_toast, display_f2_rating_score_zero_reviews_toast, display_f2_rating_score_bellow_one_toast, display_f2_id_toast
+from Subpages.Dialog.F2_dialog import close_function_f2, display_f2_price_with_vat_toast, display_f2_payment_toast, display_f2_vat_number_toast, display_f2_warning_toast, display_f2_rating_score_zero_reviews_toast, display_f2_rating_score_bellow_one_toast, display_f2_id_toast
 from Subpages.Universal.Universal_functions import display_df_index_hidden, strip_strings_in_list
 from Subpages.Universal.Charts import create_pie_chart, create_bar_chart
 from Subpages.Universal.Validation_XML_against_XML_Schema import validate_xml_against_xsd
 from Subpages.Universal.XML_parsers import get_xml_root, xml_data_parsing_mandatory_element, xml_data_parsing_mandatory_element_conditional, xml_data_parsing_optional_element, xml_data_parsing_mandatory_attribute
 from Subpages.Universal.XML_operations import xml_xsdatetime_to_python_datetime_and_string
 from Subpages.Services.F2_UI_operations import initiate_session_state_f2, download_summary, display_interactive_table_and_charts
-from Subpages.Expander.F2_expanders import show_expander_help, xsd_not_passed, show_expander_help_validation_process, display_rating_expander
-from Subpages.Operational.F2_operational_functions import adjust_df, get_utc_time_custom_string, get_warning_scenario, display_warning_f2, run_sql_query_df, f2_mapping_xml_to_ui, f2_xml_data_parsing_additional_service_price, f2_xml_data_parsing_additional_service_price_based_on_category, validate_country_vat_number, validate_payment_status, validate_rating_score, display_validation_result_on_ui, input_data_validation, get_transport_company_config, validate_sum_vat_and_without_vat, validate_item_ids, display_item_id_info_panel
+from Subpages.Expander.F2_expanders import show_expander_help, xsd_not_passed, show_expander_help_validation_process, display_rating_expander, display_item_condition_expander
+from Subpages.Operational.F2_operational_functions import adjust_df, get_utc_time_custom_string, get_warning_scenario, display_warning_f2, run_sql_query_df, f2_mapping_xml_to_ui, f2_xml_data_parsing_additional_service_price, f2_xml_data_parsing_additional_service_price_based_on_category, validate_country_vat_number, validate_payment_status, validate_rating_score, display_validation_result_on_ui, input_data_validation, get_transport_company_config, validate_sum_vat_and_without_vat, validate_item_ids, display_item_id_info_panel, determin_validation_icon, validate_item_price_vat_without_vat
 from Subpages.SQL.F2_SQL_queries import Sql1, Sql2,Sql3,Sql4
 
 
@@ -238,7 +238,8 @@ if upload is not None:
         }
     }
 
-    data_detail["list"]["product_specification"] = strip_strings_in_list(          data_detail["list"]["product_specification"])
+    data_detail["list"]["product_specification"] = strip_strings_in_list(data_detail["list"]["product_specification"])
+
 
     # ===== Split into variables or smaller objects =====
 
@@ -282,137 +283,7 @@ if upload is not None:
     sum_services_vat_excluded: float = sum_warranty_vat_excluded + sum_insurance_vat_excluded
 
 
-
-    # ===== Validations =====
-
-    render_success_info("Upload complete")
-
-    st.write("---------")
-    st.write("#### Validation process")
-    ''
-    st.write("1) ###### Product price")
-
-    with st.spinner(F2_UI_CONFIG["invoice_validation_total_sum"]["spinner"]):
-        time.sleep(F2_UI_CONFIG["time_sleep"])
-
-    validation_price: dict = input_data_validation(
-        total_sum, 
-        sum_product_price,
-        currency,
-        services=False,
-        vat_excluded=False
-    )
-
-    validation_price_vat_excluded: dict = input_data_validation(
-        total_sum_vat_excluded, 
-        sum_product_price_vat_excluded,
-        currency,
-        services=False,
-        vat_excluded=True
-    )
-
-
-    display_validation_result_on_ui(validation_price)
-    display_validation_result_on_ui(validation_price_vat_excluded)
-
-
-    ''
-    st.write("2) ###### Additional services")
-
-    with st.spinner(F2_UI_CONFIG["invoice_validation_total_sum_services"]["spinner"]):
-        time.sleep(F2_UI_CONFIG["time_sleep"])
-
-    validation_price_services: dict = input_data_validation(
-        total_sum_services, 
-        sum_services,
-        currency,
-        services=True,
-        vat_excluded=False
-    )
-
-    validation_price_services_vat_excluded: dict = input_data_validation(
-        total_sum_services_vat_excluded, 
-        sum_services_vat_excluded,
-        currency,
-        services=True,
-        vat_excluded=True
-    )
-
-    display_validation_result_on_ui(validation_price_services)
-    display_validation_result_on_ui(validation_price_services_vat_excluded)
-
-
-    scenario = get_warning_scenario(
-        validation_price["passed"],
-        validation_price_services["passed"])
-
-
-    # to_pay
-    w1_badge, w1_warning_text, w1_result = display_warning_f2(
-        scenario,
-        ["V2_ONLY","V1_ONLY","BOTH"],
-        {
-            "t1": "the **% ratio** column is impacted"
-        }
-        )
-
-    # total_sum_services
-    w2_badge, w2_warning_text, w2_result = display_warning_f2(
-        scenario,
-        ["V2_ONLY","BOTH"],
-        {
-            "t1": "the **% ratio** column is impacted",
-            "t2": "The chart is based on incorrect data"
-        }
-        )
-
-    # total_sum
-    w3_badge, w3_warning_text, w3_result = display_warning_f2(
-        scenario,
-        ["V1_ONLY", "BOTH"],
-        {
-            "t1": "the **% ratio** column is impacted",
-            "t2": "The chart is based on incorrect data"
-        }
-        )
-
-
-    result_validation_payment_status: dict = validate_payment_status(data_header)
-
-    result_validation_vat_number: dict = validate_country_vat_number(data_header)
-
-    result_validation_rating_score: dict = validate_rating_score(data_detail)
-
-    result_validation_item_ids: dict = validate_item_ids(data_detail["list"]["attribute"]["id"])
-
-    result_validation_header_total_sum: dict = validate_sum_vat_and_without_vat(
-        total_sum,
-        total_sum_vat_excluded,
-        "products",
-        "header"
-        )
-
-    result_validation_header_total_sum_additional_services: dict = validate_sum_vat_and_without_vat(
-        total_sum_services,
-        total_sum_services_vat_excluded,
-        "additional services",
-        "header"
-        )
-
-    result_validation_detail_total_sum: dict = validate_sum_vat_and_without_vat(
-        sum_product_price,
-        sum_product_price_vat_excluded,
-        "products",
-        "detail"
-        )
-
-    result_validation_detail_total_sum_additional_services: dict = validate_sum_vat_and_without_vat(
-        sum_services,
-        sum_services_vat_excluded,
-        "additional services",
-        "detail"
-        )
-
+    # ===== Data preparation =====
 
     # Data to DFs
     # Note: *must be float due to filtring
@@ -476,19 +347,267 @@ if upload is not None:
     )
 
 
-    # ==== UI ====
+    # ===== Validations =====
+
+    render_success_info("Upload complete")
+
+    st.write("---------")
+    st.write("#### Validation process")
     ''
-    ''
-    with st.expander("Help",icon=UiConfigAndIcons.Expanders.help_additional_info):
+    with st.expander("Explanation",icon=UiConfigAndIcons.Expanders.help_additional_info):
         show_expander_help_validation_process()
 
+    ''
+    st.write("1) ###### Header vs detail")
+
+    with st.spinner(F2_UI_CONFIG["invoice_validation_header_detail"]["spinner"]):
+        time.sleep(F2_UI_CONFIG["time_sleep"])
+
+    validation_price: dict = input_data_validation(
+        total_sum, 
+        sum_product_price,
+        currency,
+        services=False,
+        vat_excluded=False
+    )
+
+    validation_price_vat_excluded: dict = input_data_validation(
+        total_sum_vat_excluded, 
+        sum_product_price_vat_excluded,
+        currency,
+        services=False,
+        vat_excluded=True
+    )
+
+    validation_price_services: dict = input_data_validation(
+        total_sum_services, 
+        sum_services,
+        currency,
+        services=True,
+        vat_excluded=False
+    )
+
+    validation_price_services_vat_excluded: dict = input_data_validation(
+        total_sum_services_vat_excluded, 
+        sum_services_vat_excluded,
+        currency,
+        services=True,
+        vat_excluded=True
+    )
+
+    pp_icon = determin_validation_icon(
+        [
+           validation_price["passed"], 
+           validation_price_vat_excluded["passed"]
+        ]
+    ) 
+
+    as_icon = determin_validation_icon(
+        [
+           validation_price_services["passed"], 
+           validation_price_services_vat_excluded["passed"]
+        ]
+    ) 
+
+
+    tab1, tab2 = st.tabs([
+        f"{pp_icon} Product price",
+        f"{as_icon} Additional services"
+    ])
+
+    with tab1:
+        display_validation_result_on_ui(validation_price)
+        display_validation_result_on_ui(validation_price_vat_excluded)
+
+    with tab2:
+        display_validation_result_on_ui(validation_price_services)
+        display_validation_result_on_ui(validation_price_services_vat_excluded)
+
+
+    scenario = get_warning_scenario(
+        validation_price["passed"],
+        validation_price_services["passed"])
+
+    # to_pay
+    w1_badge, w1_warning_text, w1_result = display_warning_f2(
+        scenario,
+        ["V2_ONLY","V1_ONLY","BOTH"],
+        {
+            "t1": "the **% ratio** column is impacted"
+        }
+        )
+
+    # total_sum_services
+    w2_badge, w2_warning_text, w2_result = display_warning_f2(
+        scenario,
+        ["V2_ONLY","BOTH"],
+        {
+            "t1": "the **% ratio** column is impacted",
+            "t2": "The chart is based on incorrect data"
+        }
+        )
+
+    # total_sum
+    w3_badge, w3_warning_text, w3_result = display_warning_f2(
+        scenario,
+        ["V1_ONLY", "BOTH"],
+        {
+            "t1": "the **% ratio** column is impacted",
+            "t2": "The chart is based on incorrect data"
+        }
+        )
+
+
+
+    ''
+    ''
+    st.write("2) ###### Prices VAT included and VAT excluded")
+
+    with st.spinner(F2_UI_CONFIG["invoice_validation_prices_vat"]["spinner"]):
+        time.sleep(F2_UI_CONFIG["time_sleep"])
+
+    result_validation_header_total_sum: dict = validate_sum_vat_and_without_vat(
+        total_sum,
+        total_sum_vat_excluded,
+        "products",
+        "header",
+        currency
+        )
+
+    result_validation_header_total_sum_additional_services: dict = validate_sum_vat_and_without_vat(
+        total_sum_services,
+        total_sum_services_vat_excluded,
+        "additional services",
+        "header",
+        currency
+        )
+
+    result_validation_detail_total_sum: dict = validate_sum_vat_and_without_vat(
+        sum_product_price,
+        sum_product_price_vat_excluded,
+        "products",
+        "detail",
+        currency
+        )
+
+    result_validation_detail_total_sum_additional_services: dict = validate_sum_vat_and_without_vat(
+        sum_services,
+        sum_services_vat_excluded,
+        "additional services",
+        "detail",
+        currency
+        )
+
+
+    pp_icon = determin_validation_icon(
+        [
+           result_validation_header_total_sum["passed"], 
+           result_validation_detail_total_sum["passed"]
+        ]
+    ) 
+
+    as_icon = determin_validation_icon(
+        [
+           result_validation_header_total_sum_additional_services["passed"], 
+           result_validation_detail_total_sum_additional_services["passed"]
+        ]
+    ) 
+
+
+    tab1, tab2 = st.tabs([
+        f"{pp_icon} Product price",
+        f"{as_icon} Additional services"
+    ])
+
+    with tab1:
+        display_validation_result_on_ui(result_validation_header_total_sum)
+        display_validation_result_on_ui(result_validation_detail_total_sum)
+
+    with tab2:
+        display_validation_result_on_ui(result_validation_header_total_sum_additional_services)
+        display_validation_result_on_ui(result_validation_detail_total_sum_additional_services)
+
+
+    ''
+    ''
+    st.write("3) ###### Prices VAT included and VAT excluded - detail level")
+
+    with st.spinner(F2_UI_CONFIG["invoice_validation_prices_vat_detail"]["spinner"]):
+        time.sleep(F2_UI_CONFIG["time_sleep"])
+
+    result_validation_item_price_vat_product_price: dict = validate_item_price_vat_without_vat(
+        detail_list["product_price"],
+        detail_list["product_price_vat_excluded"],
+        detail_list["attribute"]["id"],
+        detail_list["brand"],
+        detail_list["product_name"],
+        "product price"
+    )
+
+    result_validation_item_price_vat_additional_service_price: dict = validate_item_price_vat_without_vat(
+        detail_list["additional_service_price_including_zero"],
+        detail_list["additional_service_price_including_zero_vat_excluded"],
+        detail_list["attribute"]["id"],
+        detail_list["brand"],
+        detail_list["product_name"],
+        "additional services"
+    )
+
+
+    pp_icon = determin_validation_icon([
+        result_validation_item_price_vat_product_price["passed"]
+    ]) 
+
+    as_icon = determin_validation_icon([
+        result_validation_item_price_vat_additional_service_price["passed"]
+    ]) 
+
+    tab1, tab2 = st.tabs([
+        f"{pp_icon} Product price",
+        f"{as_icon} Additional services"
+    ])
+
+    with tab1:
+        display_validation_result_on_ui(result_validation_item_price_vat_product_price)
+        if not result_validation_item_price_vat_product_price["passed"]:
+            display_df_index_hidden(
+                adjust_df(
+                    result_validation_item_price_vat_product_price["df"],
+                    styling=True
+                )
+            )
+
+    with tab2:
+        display_validation_result_on_ui(result_validation_item_price_vat_additional_service_price)
+        if not result_validation_item_price_vat_additional_service_price["passed"]:
+            display_df_index_hidden(
+                adjust_df(
+                    result_validation_item_price_vat_additional_service_price["df"],
+                    styling=True
+                )
+            )
+
+
+
+    # Additional validations
+    result_validation_payment_status: dict = validate_payment_status(data_header)
+
+    result_validation_vat_number: dict = validate_country_vat_number(data_header)
+
+    result_validation_rating_score: dict = validate_rating_score(data_detail)
+
+    result_validation_item_ids: dict = validate_item_ids(data_detail["list"]["attribute"]["id"])
+
+
+
+    # ===== Data Visualization =====
 
     st.write("------")
     st.write("#### Data Visualization")
     
     ''
     ''
-    with st.expander(f"Summary overview - Invoice - **{data_header['invoice_number']}**", icon=UiConfigAndIcons.Expanders.list):
+    with st.expander(f"Summary overview - Invoice - **{data_header['invoice_number']}** - {data_header['payment_status']}", icon=UiConfigAndIcons.Expanders.list):
 
         @st.fragment
         def show_expander_invoice(w1_badge_local: str):
@@ -949,7 +1068,8 @@ if upload is not None:
         display_rating_expander(result_validation_rating_score, df_sql)
 
 
-
+    with st.expander("SQL Queries 6 - Item condition", icon=":material/box:"):
+        display_item_condition_expander(df_sql, number_products)
 
 
     
@@ -1137,9 +1257,11 @@ if upload is not None:
     # ----- Notification/warning toasts ---------
     # Based on the validations 
     # At the end of the script for smooth UX feeling
+    # (!) When adding new toast warning, think about logical sequence to appear on the UI
 
     TIME_SLEEP = 0.7
 
+    # Validation (1)
     if not all([
         validation_price["passed"],
         validation_price_vat_excluded["passed"],
@@ -1148,6 +1270,30 @@ if upload is not None:
     ]):
         display_f2_price_with_vat_toast(TIME_SLEEP)
         
+    # Validation (2)
+    if not result_validation_header_total_sum["passed"]:
+        display_f2_warning_toast(result_validation_header_total_sum["text"], TIME_SLEEP)
+
+    if not result_validation_header_total_sum_additional_services["passed"]:
+        display_f2_warning_toast(result_validation_header_total_sum_additional_services["text"], TIME_SLEEP)
+
+    if not result_validation_detail_total_sum["passed"]:
+        display_f2_warning_toast(result_validation_detail_total_sum["text"], TIME_SLEEP)
+
+    if not result_validation_detail_total_sum_additional_services["passed"]:
+        display_f2_warning_toast(result_validation_detail_total_sum_additional_services["text"], TIME_SLEEP)
+
+    # Validation (3)
+    if not result_validation_item_price_vat_product_price["passed"]:
+        display_f2_warning_toast(result_validation_item_price_vat_product_price["toast_text"], TIME_SLEEP)
+
+    if not result_validation_item_price_vat_additional_service_price["passed"]:
+        display_f2_warning_toast(result_validation_item_price_vat_additional_service_price["toast_text"], TIME_SLEEP)
+
+
+    # Additional validations
+    if not result_validation_item_ids["passed"]:
+        display_f2_id_toast(result_validation_item_ids, TIME_SLEEP)
 
     display_f2_payment_toast(
         result_validation_payment_status["validation_result"],
@@ -1172,21 +1318,6 @@ if upload is not None:
         TIME_SLEEP
         )
 
-
-    if not result_validation_header_total_sum["passed"]:
-        display_f2_vat_toast(result_validation_header_total_sum["text"], TIME_SLEEP)
-
-    if not result_validation_header_total_sum_additional_services["passed"]:
-        display_f2_vat_toast(result_validation_header_total_sum_additional_services["text"], TIME_SLEEP)
-
-    if not result_validation_detail_total_sum["passed"]:
-        display_f2_vat_toast(result_validation_detail_total_sum["text"], TIME_SLEEP)
-
-    if not result_validation_detail_total_sum_additional_services["passed"]:
-        display_f2_vat_toast(result_validation_detail_total_sum_additional_services["text"], TIME_SLEEP)
-
-    if not result_validation_item_ids["passed"]:
-        display_f2_id_toast(result_validation_item_ids, TIME_SLEEP)
 
     # ------------------------------
 

@@ -41,6 +41,7 @@ def display_release_notes_expander_f1_f2():
 
         st.write("""
         - F1:
+            - **v73.5** - Extended by two more XML scenarios - 17-Dec-2026
             - **v73.3** - UI rebuilt and updated accordingly to new XML structure - 08-Dec-2026
             - **v73.2** - XML Schema/XSD validation - V3 - adjustment of attribut restriction - 01-Dec-2026
             - **v67.8** - XML Schema/XSD validation - limited to 30 detail lines - 13-Aug-2026
@@ -51,6 +52,7 @@ def display_release_notes_expander_f1_f2():
         st.write("")
         st.write("""
         - F2:
+            - **v73.5** - Extended by Item condition & analytics expander (SQL 6), Validation(3) - detail product - 17-Dec-2026
             - **v73.4** - Extended by Rating validation & analytics expander (SQL 5), ID validation - 15-Dec-2026
             - **v73.3** - Major upgrade of the function (Upgrade of XML parsers, XML structure extension, new fields, new UI validations, UI upgrade) - 08-Dec-2026
             - **v73.2** - XML Schema/XSD validation - V3 - adjustment of attribut restriction - 01-Dec-2026
