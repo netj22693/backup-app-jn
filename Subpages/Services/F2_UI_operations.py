@@ -1,12 +1,13 @@
 import streamlit as st
 import pandas as pd
+from functools import partial
 from pandas.io.formats.style import Styler
 from Subpages.Data.F2_input_data import F2_SEGMENT_OPTIONS, DF_CONFIG
 from Subpages.Universal.Universal_functions import get_key_based_on_value
 from Subpages.Resources_ui import UiConfigAndIcons
 from Subpages.Resources_ui_objects import render_warning_info
 from Subpages.Dialog.APP_universal_dialog import display_download_complete_toast
-from Subpages.Operational.F2_operational_functions import adjust_df, create_multiselect_options, display_df_exclude_hidden_columns
+from Subpages.Operational.F2_operational_functions import adjust_df, create_multiselect_options, display_df_exclude_hidden_columns, aggregate_value_from_df_and_apply_formatting
 from Subpages.Universal.Charts import create_pie_chart, create_bar_chart
 from Subpages.Universal.UI_related_functions import validate_slider_max_boundery, create_boundery_value_for_slider, validate_slider_inputs
 
@@ -613,6 +614,44 @@ def display_interactive_table_and_charts(df:pd.DataFrame, currency: str) -> pd.D
             DF_CONFIG,
             get_key_based_on_value(F2_SEGMENT_OPTIONS, segment_table)
         )
+
+
+        if not df_filtered.empty:
+            # Partial application of the function 
+            extract = partial(
+                aggregate_value_from_df_and_apply_formatting,
+                df_filtered
+            )
+
+            with st.expander("Actual Column Statistics - Breakdown", icon=UiConfigAndIcons.Expanders.list):
+
+                st.write(f"- No. of items: **{df_filtered['item_id'].count()}**")
+
+                SPACE = "&nbsp;&nbsp;&nbsp;&nbsp;"
+
+                st.write(f"""
+                - Total price:
+                    - VAT included{SPACE}-{SPACE}Sum:{SPACE}**{extract("total_price", "sum")}** {currency}{SPACE}{SPACE}Avg:{SPACE}**{extract("total_price", "mean")}** {currency}
+                    - VAT excluded:{SPACE}-{SPACE}Sum:{SPACE}**{extract("total_price_vat_excluded", "sum")}** {currency}{SPACE}{SPACE}Avg:{SPACE}**{extract("total_price_vat_excluded", "mean")}** {currency}
+                """)
+
+                st.write(f"""
+                - Product price:
+                    - VAT included:{SPACE}-{SPACE}Sum:{SPACE}**{extract("product_price", "sum")}** {currency}{SPACE}{SPACE}Avg:{SPACE}**{extract("product_price", "mean")}** {currency}
+                    - VAT excluded:{SPACE}-{SPACE}Sum:{SPACE}**{extract("product_price_vat_excluded", "sum")}** {currency}{SPACE}{SPACE}Avg:{SPACE}**{extract("product_price_vat_excluded", "mean")}** {currency}
+                """)
+
+                st.write(f"""
+                - Additional service price:
+                    - VAT included:{SPACE}-{SPACE}Sum:{SPACE}**{extract("additional_service_price", "sum")}** {currency}{SPACE}{SPACE}Avg:{SPACE}**{extract("additional_service_price", "sum")}** {currency}
+                    - VAT excluded:{SPACE}-{SPACE}Sum:{SPACE}**{extract("additional_service_price_vat_excluded", "sum")}** {currency}{SPACE}{SPACE}Avg:{SPACE}**{extract("additional_service_price_vat_excluded", "sum")}** {currency}
+                """)
+
+                st.write(f"""
+                - Rating:
+                    - Stars ★{SPACE}-{SPACE}Sum:{SPACE}**{extract("rating_score", "sum")}**{SPACE}{SPACE}Avg:{SPACE}**{extract("rating_score", "mean")}**
+                    - Reviews{SPACE}-{SPACE}Sum:{SPACE}**{extract("rating_count", "sum")}**{SPACE}{SPACE}Avg:{SPACE}**{extract("rating_count", "mean"):.1f}**
+                """)
 
 
     if not df_filtered_ui_names.empty:    

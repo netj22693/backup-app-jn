@@ -1,5 +1,6 @@
 import streamlit as st
 import pandas as pd
+from functools import partial
 from Subpages.Resources import Assets
 from Subpages.Resources_ui import UiConfigAndIcons
 from Subpages.Resources_ui_objects import render_error_info, render_link_button, render_info_info
@@ -7,7 +8,7 @@ from Subpages.Universal.Charts import create_bar_chart, create_pie_chart
 from Subpages.Universal.Universal_functions import singular_or_plural, display_df_index_hidden
 from Subpages.Data.F2_input_data import DF_CONFIG
 from Subpages.SQL.F2_SQL_queries import Sql5, Sql6
-from Subpages.Operational.F2_operational_functions import display_df_exclude_hidden_columns, adjust_df, run_sql_query_df, create_multiselect_options
+from Subpages.Operational.F2_operational_functions import display_df_exclude_hidden_columns, adjust_df, run_sql_query_df, create_multiselect_options, aggregate_value_from_df_and_apply_formatting
 
 def show_expander_help():
 
@@ -230,6 +231,25 @@ def display_rating_expander(data: dict, df_sql: pd.DataFrame):
 
 
     if not df_rating.empty:
+        # Partial application of the function 
+        extract = partial(
+            aggregate_value_from_df_and_apply_formatting,
+            df_rating
+        )
+
+
+        SPACE = "&nbsp;&nbsp;&nbsp;&nbsp;"
+
+        with st.container(border=True):
+            st.write(f"- Number of items: **{df_rating['count_items'].sum()}**")
+
+            st.write(f"""
+            - Avg rating ★{SPACE}-{SPACE}Sum:{SPACE}**{extract("average_rating", "sum")}**{SPACE}{SPACE}Avg:{SPACE}**{extract("average_rating", "mean")}**
+            - Reviews{SPACE}-{SPACE}Sum:{SPACE}**{extract("rating_count", "sum")}**{SPACE}{SPACE}Avg:{SPACE}**{extract("rating_count", "mean"):.1f}**
+            - Avg number of reviews{SPACE}-{SPACE}Sum:{SPACE}**{extract("average_rating_count", "sum")}**{SPACE}{SPACE}Avg:{SPACE}**{extract("average_rating_count", "mean")}**
+            """)
+
+
         df_rating_ui_names: pd.DataFrame = adjust_df(df_rating, styling=False)
 
         st.plotly_chart(

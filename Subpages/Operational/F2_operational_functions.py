@@ -739,3 +739,38 @@ def display_item_id_info_panel(data: dict):
     st.write("")
     render_info_info(text)
     st.write("")
+
+
+def aggregate_value_from_df_and_apply_formatting(
+        df: pd.DataFrame,
+        column: str,
+        operation: Literal["sum","mean"]
+        ):
+
+        '''
+        - For Analytics breakdown of DF -> column sum/avg eventually other mathematical/statistical/aggregation operations
+        - Applying formatting as defined in DF_CONFIG
+            - If no predefined format in the DF_CONFIG -> returns the aggregation as-is
+
+        Additional context:
+            - DF_CONFIG used to keep UI consistent 
+            - The same formatting as applied to UI tables/columns gets applied to these single aggregated values returned from this function
+        '''
+
+
+        if operation not in ["sum","mean"]:
+            raise ValueError("Not existing parametr")
+
+        math_function = {
+            "sum": lambda s: s.sum(),
+            "mean": lambda s: s.mean(),
+        }
+
+        value = math_function[operation](df[column])
+
+        new_format = DF_CONFIG[column].get("format", {})
+
+        if new_format:
+            value = new_format.format(value)
+
+        return value

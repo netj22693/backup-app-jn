@@ -607,7 +607,7 @@ if upload is not None:
     
     ''
     ''
-    with st.expander(f"Summary overview - Invoice - **{data_header['invoice_number']}** - {data_header['payment_status']}", icon=UiConfigAndIcons.Expanders.list):
+    with st.expander(f"Summary overview - Invoice - **{data_header['invoice_number']}** - {data_header['payment_status']} - {data_header['transport_company']['name']}", icon=UiConfigAndIcons.Expanders.list):
 
         @st.fragment
         def show_expander_invoice(w1_badge_local: str):
