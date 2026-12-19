@@ -18,6 +18,8 @@ from Subpages.Operational.F7_operational_functions import create_offer_number, d
 
 import time
 start = time.perf_counter()
+from app_logging import inicialization_logging
+inicialization_logging()
 
 
 # ============================================================
@@ -1603,4 +1605,4 @@ if st.button("Submit", width="stretch", icon=UiConfigAndIcons.Buttons.submit):
 
 
 end = time.perf_counter()
-print(f"Execution time: {end - start:.4f} seconds")
+logging.info(f"Execution time: {end - start:.4f} seconds")
