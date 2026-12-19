@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 from plotly.graph_objects import Figure
 from pandas.io.formats.style import Styler
 from sqlalchemy import Engine
+from Subpages.Data.F7_input_data import EXTRA_SERVICE_PRICE
 
 # ===== Inicialization for logging =====
 inicialization_logging()
@@ -330,13 +331,8 @@ def get_price_changed_per_service_type(dataset:dict, price_input: float, transpo
     return price
 
 
-def get_prices_extra_services(extra_service_dict: dict, shipment_value: int, extra_service: bool, extra_service_text: str):
-       
-    if extra_service == True:
-        return shipment_value / 100 * extra_service_dict[extra_service_text]
-    else:
-        return 0
-
+def get_prices_extra_services(shipment_value: int, extra_service: str):     
+        return shipment_value / 100 * EXTRA_SERVICE_PRICE[extra_service]
 
 
 def get_extra_time_per_service_sla(dataset:dict, transport_input: str, selected_service: str) -> int:
@@ -777,6 +773,98 @@ def display_delivery_service_radio_button(data: dict) -> str:
     return st.radio("Delivery service:", options=options, index=1, captions=captions)
 
 
+def display_extra_services_options(currency: str, transport: str) -> dict:
+
+    # Config
+    config_currecy = {
+        "euro": {
+            "min_value": 5_000,
+            "max_value": 1_000_000
+        },
+        "koruna": {
+            "min_value": 50_000,
+            "max_value": 25_000_000
+        }
+    }
+
+
+    # Input preparation
+    disabled = True if transport == 'Airplane' else False
+
+    min_value = config_currecy[currency]["min_value"]
+    max_value = config_currecy[currency]["max_value"]
+
+    min_value_str = f"{min_value:,}".replace(","," ")
+    max_value_str = f"{max_value:,}".replace(","," ")
+
+    HELP_TEXT = f"""
+    - Type a value of your shipment. It will be used for calculation. 
+    - Min value: {min_value_str} {currency}
+    - Max value: {max_value_str} {currency}
+    """
+
+    # UI
+    st.write("**Extra services:**")
+
+    col1, col2, col3 = st.columns(3)
+
+    check_insurance = col1.checkbox("Insurance extra")
+
+    check_fragile = col2.checkbox("Fragile goods")
+
+    check_danger = col3.checkbox("Danger goods", disabled=disabled)
+    if disabled:
+        col3.caption("*Not allowed in aircraft")
+        check_danger = False
+        
+
+    # Default outcome 
+    result = {
+        "shipment_value": None, 
+        "insurance": 0, 
+        "fragile": 0, 
+        "danger": 0,
+        "check_box": {
+            "insurance": check_insurance,
+            "fragile": check_fragile,
+            "danger": check_danger
+        }
+    }       
+        
+
+    # Execution calculation logic
+    if any([
+        check_insurance, 
+        check_fragile, 
+        check_danger
+    ]):
+        st.write("")
+        shipment_value: int = st.number_input(
+            label = f"Shipment value - currency: **{currency}**",
+            value = None,
+            placeholder = "Type shipment value",
+            min_value = min_value,
+            max_value = max_value,
+            help = HELP_TEXT
+            )
+        
+        if shipment_value is None:
+            render_warning_info("Please provide shipment value.")
+
+        else:
+            shipment_value_str: str = f"{shipment_value:,}".replace(","," ")
+            st.write(f"- Shipment value: **{shipment_value_str}** {currency}.")
+
+
+            result["shipment_value"] = shipment_value
+
+            result["insurance"] = get_prices_extra_services(shipment_value, 'insurance') if check_insurance else 0
+            result["fragile"] = get_prices_extra_services(shipment_value, 'fragile') if check_fragile else 0
+            result["danger"] = get_prices_extra_services(shipment_value, 'danger') if check_danger else 0
+
+    return result
+
+
 def ui_transport_offer() -> int:
 
     '''
@@ -803,36 +891,6 @@ def ui_transport_offer() -> int:
     )
 
     return options_dict[selected_value], selected_value
-
-
-
-def ui_input_formatter(value: float) -> str:
-
-    '''
-    Input formatter for UI purposes 
-     - Function helping to see number insterted with with split 1_000_000 
-     - Input comes as int -> change to str -> value as a list -> reverse -> for loop: after every 3rd item add ' '  & 'index != b_len' this prevents to add ' ' space in case that number has 3, 6, 9... numbers. If the condition not there, outcome: ' 100 000', if there '100 000'. -> again reverse of the list -> list back to string -> visualization on user screen
-    '''
-            
-    a = str(value)
-    b = list(a)
-    b.reverse()
-    b_len = len(b)
-
-    index = 0
-    list_space = []
-
-    for item in b:
-        list_space.append(item)
-        index += 1
-
-        if index % 3 == 0 and index != b_len:
-            list_space.append(' ')
-
-
-    list_space.reverse()
-    final_str = ''.join(list_space)
-    return final_str
 
 
 # ===== Date time functions =====
@@ -973,11 +1031,7 @@ def input_validation(from_city: str, to_city: str):
         pass
 
 
-def input_validation_shipment_value(shipment_value: int, check_isurance: bool, check_fragile: bool, check_danger: bool):
-    
-    if (check_isurance or check_fragile or check_danger is True) and shipment_value == None:
+def input_validation_shipment_value(data: dict):
+    if any(data.values()):
         render_warning_info("**Missing shipment value** - please go up and provide.")
         st.stop() 
-    
-    else:
-        pass

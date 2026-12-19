@@ -14,7 +14,7 @@ from Subpages.Services.F7_UI_image_generator import provide_ui_image_path, provi
 from Subpages.Expander.F7_expanders import display_expander_transport_type_comparison, display_expander_truck, display_expander_sla, display_expander_extra_services, display_expander_fragile_goods, display_expander_danger_goods, display_expander_door_to_door, display_expander_unit_price, display_expander_currency_and_rate, display_expander_train, display_expander_air, display_expander_city_overview
 from Subpages.Data.F7_input_data import DATASET_CITIES, CORRECTION_LIST, COST_CRITERIA, PRICE_TRANSPORT, DTD_OPTIONS, DTD_CALCULATION_VALUES, SLA_CRITERIA, EXTRA_SERVICE_PRICE, UNIT_DISTANCE, TRANSPORT_SPEED, ROUND_TO, CURRENCY_COUNTRY, DELIVERY_SERVICE
 from Subpages.Services.F7_Go_green import call_go_green
-from Subpages.Operational.F7_operational_functions import create_offer_number, data_parsing_api, create_df_cost_trend, create_df_extra_time, create_list_transport, create_df_default_costs, determin_square_price_per_rate, get_list_cities_if_transport_available, create_df_transport_overview, get_list_cities, build_pie_chart, delivery_date_time, create_pie_chart, ui_country_selector, get_currency_option, get_list_available_transport_based_on_selected_cities, get_price_per_square, create_df_particular_transport_overview, get_price_changed_per_service_type, get_extra_time_per_service_sla, ui_input_formatter, ui_door_to_door_selector, ui_transport_offer, get_prices_extra_services, input_validation, input_validation_shipment_value, get_coordinates, L0_is_in_correction_list, get_calculation_price_distance, get_calculation_price_distance_air, get_calculation_delivery_time, get_door_to_door_time_truck, get_door_to_door_time_train_airplane, get_calculation_time_break, get_door_to_door_cost_and_distance, determin_cet_cest, format_transport_value, format_transport_value_using_zero, display_delivery_service_radio_button
+from Subpages.Operational.F7_operational_functions import create_offer_number, data_parsing_api, create_df_cost_trend, create_df_extra_time, create_list_transport, create_df_default_costs, determin_square_price_per_rate, get_list_cities_if_transport_available, create_df_transport_overview, get_list_cities, build_pie_chart, delivery_date_time, create_pie_chart, ui_country_selector, get_currency_option, get_list_available_transport_based_on_selected_cities, get_price_per_square, create_df_particular_transport_overview, get_price_changed_per_service_type, get_extra_time_per_service_sla, ui_door_to_door_selector, ui_transport_offer, input_validation, input_validation_shipment_value, get_coordinates, L0_is_in_correction_list, get_calculation_price_distance, get_calculation_price_distance_air, get_calculation_delivery_time, get_door_to_door_time_truck, get_door_to_door_time_train_airplane, get_calculation_time_break, get_door_to_door_cost_and_distance, determin_cet_cest, format_transport_value, format_transport_value_using_zero, display_delivery_service_radio_button, display_extra_services_options
 
 import time
 start = time.perf_counter()
@@ -549,80 +549,17 @@ display_expander_unit_price()
 
 ''
 ''
-st.write("**Extra services:**")
-
-col_ch_1, col_ch_2, col_ch_3 = st.columns(3)
-
-check_isurance = col_ch_1.checkbox("Insurance extra")
-
-check_fragile = col_ch_2.checkbox("Fragile goods")
-
-if selected_transport == 'Airplane':
-    check_danger = col_ch_3.checkbox("Danger goods", disabled= True)
-    col_ch_3.caption("*Not allowed in aircraft")
-
-else:
-    check_danger = col_ch_3.checkbox("Danger goods")
+extra_service: dict = display_extra_services_options(
+    selected_currency,
+    selected_transport
+)
 
 
-# Determintation of value/option
-if selected_currency == 'koruna':
-    step_defined = 50_000
-    min_value = 50_000
-    max_value = 25_000_000
-    help_info = ("""
-        - Type a value of your shipment. It will be used for calculation. 
-        - Min value 50 000 koruna
-        - Max value 25 000 000 koruna
-        """)
+shipment_value: int | None = extra_service["shipment_value"]
+money_insurance: int = extra_service["insurance"]
+money_danger: int = extra_service["danger"]
+money_fragile: int = extra_service["fragile"]
 
-
-if selected_currency == 'euro':
-    step_defined = 10_000
-    min_value = 5_000
-    max_value = 1_000_000
-    help_info = ("""
-        - Type a value of your shipment. It will be used for calculation. 
-        - Min value: 5 000 euro
-        - Max value: 1 000 000 euro
-        """)
-
-
-# Extra services
-if check_isurance or check_fragile or check_danger is True:
-    ''
-    shipment_value = st.number_input(
-        label=f"Shipment value - currency: **{selected_currency}**",
-        value=None,
-        placeholder="Type shipment value",
-        min_value= min_value,
-        max_value= max_value,
-        # step = step_defined,
-        help = help_info
-        )
-    
-    if shipment_value == None:
-        render_warning_info("Please provide shipment value.")
-
-    else:
-        formated_shipment_value_str = ui_input_formatter(shipment_value)
-        st.write(f"- Inserted value: **{formated_shipment_value_str}** {selected_currency}.")
-
-        money_insurance = get_prices_extra_services(EXTRA_SERVICE_PRICE, shipment_value, check_isurance, 'insurance')
-        money_fragile = get_prices_extra_services(EXTRA_SERVICE_PRICE, shipment_value, check_fragile, 'fragile')
-        money_danger  = get_prices_extra_services(EXTRA_SERVICE_PRICE, shipment_value, check_danger, 'danger')
-
-        # Bug fix 13-Aug-25 - this line prevents case when Truck/Train selected first -> danger goods checked -> change to 'Airplane' so the checked stays (even if the check box is locked) -> app used to calculate the danger value also for Airplane. Fix to make variable always 0
-        if selected_transport == 'Airplane':
-            money_danger = 0
-
-else:
-    shipment_value = None
-
-    # Creating new variables as 0 
-    money_insurance = 0
-    money_fragile = 0
-    money_danger = 0
 
 # UI
 ''
@@ -668,7 +605,9 @@ if st.button("Submit", width="stretch", icon=UiConfigAndIcons.Buttons.submit):
     # Validation of user inputs
     input_validation(from_city,to_city)
 
-    input_validation_shipment_value(shipment_value, check_isurance, check_fragile, check_danger)
+    if not shipment_value:
+        input_validation_shipment_value(extra_service["check_box"])
+
 
     # Get coordinates of selected cities -> create dict
     from_big_r, from_big_c = get_coordinates(DATASET_CITIES, from_country, from_city, 'big')
@@ -1607,4 +1546,4 @@ if st.button("Submit", width="stretch", icon=UiConfigAndIcons.Buttons.submit):
 
 
 end = time.perf_counter()
-logging.info(f"Execution time: {end - start:.4f} seconds")
+logging.info(f"F7 - Execution time: {end - start:.4f} seconds")
