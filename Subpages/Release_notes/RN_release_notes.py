@@ -167,6 +167,7 @@ def display_release_notes_expander_f7():
         icon= UiConfigAndIcons.Pages.release_notes["icon"]
         ):	
         st.write("""
+            - **v73.7** - F7 - Code adjustment & caching to reduce execution rerun of widget change (0.7225 -> 0.3516 seconds) - 19-Dec-2026
             - **v72.6** - F7B - TAB4 execution model rebuilt & filter offer states added - 22-Nov-2026
             - **v72.4** - F7B - TAB3 New filters added: Price, Delivery service, Door-to-Door - 13-Nov-2026
             - **v72.2** - F7B - TAB3 execution model rebuilt & extension of filtering options & better UI/UX - 08-Nov-2026

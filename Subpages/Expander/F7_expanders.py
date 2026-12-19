@@ -1,5 +1,6 @@
 import streamlit as st
 import pandas as pd
+from pandas.io.formats.style import Styler
 from Subpages.Resources_ui import UiConfigAndIcons
 from Subpages.Data.F7_input_data import TRANSPORT_SPEED, UNIT_DISTANCE
 from Subpages.Resources import Assets
@@ -113,6 +114,7 @@ def display_expander_truck():
         * Example of journey longer than 9 or 10 hours with 10 hours sleep break: Teplice (CZ) - Kosice (SK) or Karlovy Vary (CZ) - Kosice (SK)
         """)
 
+@st.cache_data(ttl=3600, show_spinner=False)
 def display_expander_train(
   at: pd.DataFrame,
   cz: pd.DataFrame,
@@ -172,6 +174,7 @@ def display_expander_train(
             st.dataframe(pl)
 
 
+@st.cache_data(ttl=3600, show_spinner=False)
 def display_expander_air(
   at: pd.DataFrame,
   cz: pd.DataFrame,
@@ -352,8 +355,8 @@ def display_expander_currency_and_rate(
     usd_to_eur_rate: float,
     criteria_dataset_kc: pd.DataFrame,
     criteria_dataset_eur: pd.DataFrame,
-    default_costs_kc: pd.DataFrame,
-    default_costs_eur: pd.DataFrame 
+    default_costs_kc: Styler,
+    default_costs_eur: Styler 
 ):
     with st.expander("Currency and rate - API", icon = ":material/payments:"):
         st.write("")
