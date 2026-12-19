@@ -18,6 +18,8 @@ from Subpages.Operational.F7_operational_functions import create_offer_number, d
 
 import time
 start = time.perf_counter()
+
+import logging
 from app_logging import inicialization_logging
 inicialization_logging()
 
