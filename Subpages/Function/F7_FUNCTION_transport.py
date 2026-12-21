@@ -6,15 +6,16 @@ from app_api import api_GET_cache_1h, get_url_string_for_GET_api
 from app_db_connection import db_connection
 from Subpages.Resources_ui import UiConfigAndIcons
 from Subpages.Services.F7b_UI_functions import display_offer_visualization_ui
-from Subpages.Resources_ui_objects import render_warning_info, render_info_info
+from Subpages.Resources_ui_objects import render_info_info
+from Subpages.Services.F7_load_data import load_city_and_transport_data
 from Subpages.Services.F7_DB_insert import save_to_db_main_stream
 from Subpages.Services.F7_DB_mapping import mapping_transport_type, mapping_service, mapping_time_zone, mapping_currency, mapping_agreed_till
 from Subpages.Services.F7_PDF import create_pdf
 from Subpages.Services.F7_UI_image_generator import provide_ui_image_path, provide_ui_color_coding_image
-from Subpages.Expander.F7_expanders import display_expander_transport_type_comparison, display_expander_truck, display_expander_sla, display_expander_extra_services, display_expander_fragile_goods, display_expander_danger_goods, display_expander_door_to_door, display_expander_unit_price, display_expander_currency_and_rate, display_expander_train, display_expander_air, display_expander_city_overview
+from Subpages.Expander.F7_expanders import display_expander_transport_type_comparison, display_expander_truck, display_expander_sla, display_expander_extra_services, display_expander_fragile_goods, display_expander_danger_goods, display_expander_door_to_door, display_expander_unit_price, display_expander_currency_and_rate, display_expander_train, display_expander_air, display_expander_city_overview, display_expander_city_statistics
 from Subpages.Data.F7_input_data import DATASET_CITIES, CORRECTION_LIST, COST_CRITERIA, PRICE_TRANSPORT, DTD_OPTIONS, DTD_CALCULATION_VALUES, SLA_CRITERIA, EXTRA_SERVICE_PRICE, UNIT_DISTANCE, TRANSPORT_SPEED, ROUND_TO, CURRENCY_COUNTRY, DELIVERY_SERVICE
 from Subpages.Services.F7_Go_green import call_go_green
-from Subpages.Operational.F7_operational_functions import create_offer_number, data_parsing_api, create_df_cost_trend, create_df_extra_time, create_list_transport, create_df_default_costs, determin_square_price_per_rate, get_list_cities_if_transport_available, create_df_transport_overview, get_list_cities, build_pie_chart, delivery_date_time, create_pie_chart, ui_country_selector, get_currency_option, get_list_available_transport_based_on_selected_cities, get_price_per_square, create_df_particular_transport_overview, get_price_changed_per_service_type, get_extra_time_per_service_sla, ui_door_to_door_selector, ui_transport_offer, input_validation, input_validation_shipment_value, get_coordinates, L0_is_in_correction_list, get_calculation_price_distance, get_calculation_price_distance_air, get_calculation_delivery_time, get_door_to_door_time_truck, get_door_to_door_time_train_airplane, get_calculation_time_break, get_door_to_door_cost_and_distance, determin_cet_cest, format_transport_value, format_transport_value_using_zero, display_delivery_service_radio_button, display_extra_services_options
+from Subpages.Operational.F7_operational_functions import create_offer_number, data_parsing_api, create_df_cost_trend, create_df_extra_time, create_list_transport, create_df_default_costs, determin_square_price_per_rate, create_df_transport_overview, delivery_date_time, ui_country_selector, get_currency_option, get_list_available_transport_based_on_selected_cities, get_price_per_square, create_df_particular_transport_overview, get_price_changed_per_service_type, get_extra_time_per_service_sla, ui_door_to_door_selector, ui_transport_offer, input_validation, input_validation_shipment_value, get_coordinates, L0_is_in_correction_list, get_calculation_price_distance, get_calculation_price_distance_air, get_calculation_delivery_time, get_door_to_door_time_truck, get_door_to_door_time_train_airplane, get_calculation_time_break, get_door_to_door_cost_and_distance, determin_cet_cest, format_transport_value, format_transport_value_using_zero, display_delivery_service_radio_button, display_extra_services_options
 
 import time
 start = time.perf_counter()
@@ -41,6 +42,8 @@ api_response_data = api_GET_cache_1h(
 usd_to_czk_rate, usd_to_eur_rate = data_parsing_api(api_response_data)
 
 
+city_and_transport = load_city_and_transport_data()
+
 price_list = {
 
     "koruna" : {
@@ -55,87 +58,6 @@ price_list = {
     }
 }
 
-# Lists and counts for UI widgets and Statistic charts   
-train_at, count_train_at = get_list_cities_if_transport_available(DATASET_CITIES, 'at', 'train')
-train_cz, count_train_cz = get_list_cities_if_transport_available(DATASET_CITIES, 'cz', 'train')
-train_de, count_train_de = get_list_cities_if_transport_available(DATASET_CITIES, 'de', 'train')
-train_pl, count_train_pl = get_list_cities_if_transport_available(DATASET_CITIES, 'pl', 'train')
-train_sk, count_train_sk = get_list_cities_if_transport_available(DATASET_CITIES, 'sk', 'train')
-
-
-air_at, count_air_at = get_list_cities_if_transport_available(DATASET_CITIES, 'at', 'air')
-air_cz, count_air_cz = get_list_cities_if_transport_available(DATASET_CITIES, 'cz', 'air')
-air_de, count_air_de = get_list_cities_if_transport_available(DATASET_CITIES, 'de', 'air')
-air_pl, count_air_pl = get_list_cities_if_transport_available(DATASET_CITIES, 'pl', 'air')
-air_sk, count_air_sk = get_list_cities_if_transport_available(DATASET_CITIES, 'sk', 'air')
-
-
-list_at_az, count_list_at = get_list_cities(DATASET_CITIES, 'at')
-list_cz_az, count_list_cz = get_list_cities(DATASET_CITIES, 'cz')
-list_de_az, count_list_de = get_list_cities(DATASET_CITIES, 'de')
-list_pl_az, count_list_pl = get_list_cities(DATASET_CITIES, 'pl')
-list_sk_az, count_list_sk = get_list_cities(DATASET_CITIES, 'sk')
-
-
-# Note: in the current business logic Truck is available in every city as mode of transport
-count_truck_cz = count_list_cz
-count_truck_sk = count_list_sk
-count_truck_at = count_list_at
-count_truck_de = count_list_de
-count_truck_pl = count_list_pl
-
-# Difference between number of cities in each country(overall) minus number fo cities based on particular transport -> For Static charts
-diff_truck_cz = count_list_cz - count_truck_cz
-diff_train_cz = count_list_cz - count_train_cz
-diff_air_cz = count_list_cz - count_air_cz
-
-diff_truck_sk = count_list_sk - count_truck_sk
-diff_train_sk = count_list_sk - count_train_sk
-diff_air_sk = count_list_sk - count_air_sk
-
-diff_truck_at = count_list_at - count_truck_at
-diff_train_at = count_list_at - count_train_at
-diff_air_at = count_list_at - count_air_at
-
-diff_truck_de = count_list_de - count_truck_de
-diff_train_de = count_list_de - count_train_de
-diff_air_de = count_list_de - count_air_de
-
-diff_truck_pl = count_list_pl - count_truck_pl
-diff_train_pl = count_list_pl - count_train_pl
-diff_air_pl = count_list_pl - count_air_pl
-
-
-# DFs for pie charts 
-data_pie_truck_overall = pd.DataFrame({
-    "Number" : [
-        (count_truck_cz + count_truck_sk + count_truck_at + count_truck_de + count_truck_pl),
-        (diff_truck_cz + diff_truck_sk + diff_truck_at + diff_truck_de + diff_truck_pl )],
-    "Result" : ["Available", "Not available",]
-    })
-
-
-data_pie_truck_overall = pd.DataFrame({
-    "Number" : [
-        (count_truck_cz + count_truck_sk + count_truck_at + count_truck_de + count_truck_pl),
-        (diff_truck_cz + diff_truck_sk + diff_truck_at + diff_truck_de + diff_truck_pl )],
-    "Result" : ["Available", "Not available",]
-    })
-
-data_pie_train_overall = pd.DataFrame({
-    "Number" : [
-        (count_train_cz + count_train_sk + count_train_at + count_train_de + count_train_pl),
-        (diff_train_cz + diff_train_sk + diff_train_at + diff_train_de + diff_train_pl)],
-    "Result" : ["Available", "Not available",]
-    })
-
-
-data_pie_air_overall = pd.DataFrame({
-    "Number" : [
-        (count_air_cz + count_air_sk + count_air_at + count_air_de + count_air_pl),
-        (diff_air_cz + diff_air_sk + diff_air_at + diff_air_de + diff_air_pl)],
-    "Result" : ["Available", "Not available",]
-    })
 
 
 
@@ -165,229 +87,7 @@ display_expander_city_overview(
     create_df_transport_overview(DATASET_CITIES, 'pl')
 )
 
-@st.cache_data(ttl=3600, show_spinner=False)
-def display_expander_city_statistics():
-
-    '''
-    - Cache used as this expander is heavy
-        -> time save from 0.3663 to 0.0071 seconds 
-    '''
-
-    with st.expander("City statistics - Dashboard", icon = ":material/analytics:"):
-
-        st.write(f"""
-            - Number of cities: **{count_list_cz + count_list_sk + count_list_at + count_list_de + count_list_pl}**
-            - **CZ** - Czech Republic: **{count_list_cz}**
-            - **SK** - Slovakia: **{count_list_sk}**
-            - **AT** - Austria: **{count_list_at}**
-            - **DE** - Germany: **{count_list_de}**
-            - **PL** - Poland: **{count_list_pl}**
-            """)
-        
-        ''
-        st.write("Ratio of **how many cities available** (:green[**GREEN**]) or not **based on Transport type**.")
-        ''
-
-        # https://plotly.streamlit.app/Bar_Charts
-
-        # -----  Chart ---- CZ and SK ---- 
-        x_cz_sk = [
-            ["CZ", "CZ", "CZ", "SK", "SK", "SK", "AT", "AT", "AT", "DE", "DE", "DE", "PL", "PL", "PL"],
-            ['Truck','Train', 'Air', 'Truck','Train', 'Air', 'Truck','Train', 'Air', 'Truck','Train', 'Air', 'Truck','Train', 'Air']
-        ]
-
-        y_available = [
-            # CZ
-            count_truck_cz, 
-            count_train_cz, 
-            count_air_cz,
-            # SK
-            count_truck_sk, 
-            count_train_sk, 
-            count_air_sk, 
-            # AT
-            count_truck_at, 
-            count_train_at,
-            count_air_at,
-            # DE
-            count_truck_de,
-            count_train_de,
-            count_air_de,
-            # PL
-            count_truck_pl,
-            count_train_pl,
-            count_air_pl
-        ]
-
-        y_not_available = [
-            # CZ
-            diff_truck_cz,
-            diff_train_cz,
-            diff_air_cz,
-            # SK
-            diff_truck_sk,
-            diff_train_sk,
-            diff_air_sk,
-            # AT
-            diff_truck_at,
-            diff_train_at,
-            diff_air_at,
-            # DE
-            diff_truck_de,
-            diff_train_de,
-            diff_air_de,
-            # PL
-            diff_truck_pl,
-            diff_train_pl,
-            diff_air_pl
-            ]
-
-
-        fig_cz_sk = go.Figure()
-        fig_cz_sk.add_bar(x=x_cz_sk,y=y_available, name= "Available", text = y_available,
-            marker=dict(
-                color='rgba(0, 105, 0, 0.8)',
-                # line=dict(color='rgba(7, 7, 7, 1)', width=1)
-            )
-        )
-        
-        fig_cz_sk.add_bar(x=x_cz_sk,y=y_not_available, name= "Not available", text = y_not_available,
-            marker=dict(
-                color='rgba(175, 175, 175, 0.66)',
-                # line=dict(color='rgba(7, 7, 7, 1)', width=1)
-            )
-        )
-
-        fig_cz_sk.update_layout(barmode="relative")
-        fig_cz_sk.update_layout(title = "Transport type availability - Country split")
-
-
-        # -----  Chart ----  Overall ---- 
-        x_overall = ['Truck','Train', 'Airplane']
-
-        y_available_overall = [
-            (count_truck_cz + count_truck_sk + count_truck_at + count_truck_de + count_truck_pl),
-            (count_train_cz + count_train_sk + count_train_at + count_train_de + count_train_pl),
-            (count_air_cz + count_air_sk + count_air_at + count_air_de + count_air_pl)
-            ]
-        
-        y_not_availab_overall = [
-            (diff_truck_cz + diff_truck_sk + diff_truck_at + diff_truck_de + diff_truck_pl),
-            (diff_train_cz + diff_train_sk + diff_train_at + diff_train_de + diff_train_pl),
-            (diff_air_cz + diff_air_sk + diff_air_at + diff_air_de + diff_air_pl)
-            ]
-
-        fig_overall = go.Figure()
-        fig_overall.add_bar(x=x_overall,y=y_available_overall, name= "Available", text = y_available_overall,
-            marker=dict(
-                color='rgba(0, 105, 0, 0.8)',
-                # line=dict(color='rgba(7, 7, 7, 1)', width=1)
-            )
-        )
-        fig_overall.add_bar(x=x_overall,y=y_not_availab_overall, name= "Not available", text = y_not_availab_overall,
-            marker=dict(
-                color='rgba(175, 175, 175, 0.66)',
-                # line=dict(color='rgba(7, 7, 7, 1)', width=1)
-            )
-        )
-
-        fig_overall.update_layout(barmode="relative")
-        fig_overall.update_layout(title = "Transport type availability")
-
-        tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs([
-            "Bar - Split",
-            "Bar - Overall",
-            "% Overall",
-            "% CZ",
-            "% SK",
-            "% AT",
-            "% DE",
-            "% PL"
-            ])
-
-
-        # Changed deprication  - Here I defined the config based on new rules
-        config_chart = {
-        "template": "streamlit" 
-        }
-
-        with tab1:
-            with st.container(border=True):
-                st.plotly_chart(fig_cz_sk, config=config_chart)
-                        
-        with tab2:
-            with st.container(border=True):
-                st.plotly_chart(fig_overall, config=config_chart)
-
-        with tab3:
-            with st.container(border=True):
-                col_stat_1, col_stat_2, col_stat_3 = st.columns(3, gap = "large")
-
-                col_stat_1.plotly_chart(
-                    create_pie_chart(
-                        data_pie_truck_overall,
-                        "Truck"
-                    ),
-                    config=config_chart
-                )
-                
-                col_stat_2.plotly_chart(
-                    create_pie_chart(
-                        data_pie_train_overall,
-                        "Train"
-                    ),
-                    config=config_chart
-                )
-
-                col_stat_3.plotly_chart(
-                    create_pie_chart(
-                        data_pie_air_overall,
-                        "Airplane"
-                    ),
-                    config=config_chart
-                )
-                
-        # CZ
-        with tab4:
-            with st.container(border=True):
-                col_stat_1, col_stat_2, col_stat_3 = st.columns(3, gap = "large")
-                col_stat_1.plotly_chart(build_pie_chart(list_cz_az, list_cz_az, "CZ Truck"), config=config_chart)
-                col_stat_2.plotly_chart(build_pie_chart(list_cz_az, train_cz, "CZ Train"), config=config_chart)
-                col_stat_3.plotly_chart(build_pie_chart(list_cz_az, air_cz, "CZ Airplane"), config=config_chart)
-
-        # SK
-        with tab5:
-            with st.container(border=True):
-                col_stat_1, col_stat_2, col_stat_3 = st.columns(3, gap = "large")
-                col_stat_1.plotly_chart(build_pie_chart(list_sk_az, list_sk_az, "SK Truck"), config=config_chart)
-                col_stat_2.plotly_chart(build_pie_chart(list_sk_az, train_sk, "SK Train"), config=config_chart)
-                col_stat_3.plotly_chart(build_pie_chart(list_sk_az, air_sk, "SK Airplane"))
-
-        # AT
-        with tab6:
-            with st.container(border=True):
-                col_stat_1, col_stat_2, col_stat_3 = st.columns(3, gap = "large")
-                col_stat_1.plotly_chart(build_pie_chart(list_at_az, list_at_az, "AT Truck"), config=config_chart)
-                col_stat_2.plotly_chart(build_pie_chart(list_at_az, train_at, "AT Train"), config=config_chart)
-                col_stat_3.plotly_chart(build_pie_chart(list_at_az, air_at, "AT Airplane"), config=config_chart)
-
-        # DE
-        with tab7:
-            with st.container(border=True):
-                col_stat_1, col_stat_2, col_stat_3 = st.columns(3, gap = "large")
-                col_stat_1.plotly_chart(build_pie_chart(list_de_az, list_de_az, "DE Truck"), config=config_chart)
-                col_stat_2.plotly_chart(build_pie_chart(list_de_az, train_de, "DE Train"), config=config_chart)
-                col_stat_3.plotly_chart(build_pie_chart(list_de_az, air_de, "DE Airplane"), config=config_chart)
-
-        # PL
-        with tab8:
-            with st.container(border=True):
-                col_stat_1, col_stat_2, col_stat_3 = st.columns(3, gap = "large")
-                col_stat_1.plotly_chart(build_pie_chart(list_pl_az, list_pl_az, "PL Truck"), config=config_chart)
-                col_stat_2.plotly_chart(build_pie_chart(list_pl_az, train_pl, "PL Train"), config=config_chart)
-                col_stat_3.plotly_chart(build_pie_chart(list_pl_az, air_pl, "PL Airplane"), config=config_chart)
-
-display_expander_city_statistics()
+display_expander_city_statistics(city_and_transport)
 
 
 display_expander_currency_and_rate(
@@ -404,32 +104,22 @@ display_expander_currency_and_rate(
 ''
 ''
 ''
-city_options = {
-    "cz": list_cz_az,
-    "sk": list_sk_az,
-    "at": list_at_az,
-    "de": list_de_az,
-    "pl": list_pl_az,
-}
-
 col1, col2 = st.columns(2, gap="large")
 
 from_country, from_city, country_code_from = ui_country_selector(
-    city_options,
+    city_and_transport["country_city_list"],
     col1,
     "Country from:",
     "key_select_box_from"
 )
 
 to_country, to_city, country_code_to = ui_country_selector(
-    city_options,
+    city_and_transport["country_city_list"],
     col2,
     "Country to:",
     "key_select_box_to"
 )
 
-
-currency = get_currency_option(CURRENCY_COUNTRY, from_country,to_country)
 
 # UI
 ''
@@ -437,7 +127,7 @@ currency = get_currency_option(CURRENCY_COUNTRY, from_country,to_country)
 ''
 selected_currency = st.radio(
     "Currency:",
-    currency
+    get_currency_option(CURRENCY_COUNTRY, from_country,to_country)
 )
 
 
@@ -464,19 +154,19 @@ display_expander_transport_type_comparison()
 display_expander_truck()
 
 display_expander_train(
-  create_df_particular_transport_overview(train_at, "City AT"),
-  create_df_particular_transport_overview(train_cz, "City CZ"),
-  create_df_particular_transport_overview(train_de, "City DE"),
-  create_df_particular_transport_overview(train_sk, "City SK"),
-  create_df_particular_transport_overview(train_pl, "City PL"),
+    create_df_particular_transport_overview(city_and_transport["country"]["at"]["transport"]["train"]["list"], "City AT"),
+    create_df_particular_transport_overview(city_and_transport["country"]["cz"]["transport"]["train"]["list"], "City CZ"),
+    create_df_particular_transport_overview(city_and_transport["country"]["de"]["transport"]["train"]["list"], "City DE"),
+    create_df_particular_transport_overview(city_and_transport["country"]["sk"]["transport"]["train"]["list"], "City SK"),
+    create_df_particular_transport_overview(city_and_transport["country"]["pl"]["transport"]["train"]["list"], "City PL"),
 )
 
 display_expander_air(
-  create_df_particular_transport_overview(air_at, "City AT"),
-  create_df_particular_transport_overview(air_cz, "City CZ"),
-  create_df_particular_transport_overview(air_de, "City DE"),
-  create_df_particular_transport_overview(air_sk, "City SK"),
-  create_df_particular_transport_overview(air_pl, "City PL"),
+    create_df_particular_transport_overview(city_and_transport["country"]["at"]["transport"]["airplane"]["list"], "City AT"),
+    create_df_particular_transport_overview(city_and_transport["country"]["cz"]["transport"]["airplane"]["list"], "City CZ"),
+    create_df_particular_transport_overview(city_and_transport["country"]["de"]["transport"]["airplane"]["list"], "City DE"),
+    create_df_particular_transport_overview(city_and_transport["country"]["sk"]["transport"]["airplane"]["list"], "City SK"),
+    create_df_particular_transport_overview(city_and_transport["country"]["pl"]["transport"]["airplane"]["list"], "City PL"),
 )
 
 

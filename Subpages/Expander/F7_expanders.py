@@ -1,18 +1,21 @@
 import streamlit as st
 import pandas as pd
+import plotly.graph_objects as go
 from pandas.io.formats.style import Styler
 from Subpages.Resources_ui import UiConfigAndIcons
 from Subpages.Data.F7_input_data import TRANSPORT_SPEED, UNIT_DISTANCE
 from Subpages.Resources import Assets
+from Subpages.Operational.F7_operational_functions import create_pie_chart_f7
 
 
 def display_expander_city_overview(
-  at: pd.DataFrame,
-  cz: pd.DataFrame,
-  de: pd.DataFrame,
-  sk: pd.DataFrame,
-  pl: pd.DataFrame     
-):
+    at: pd.DataFrame,
+    cz: pd.DataFrame,
+    de: pd.DataFrame,
+    sk: pd.DataFrame,
+    pl: pd.DataFrame     
+    ):
+
     with st.expander("City overview", icon=UiConfigAndIcons.Expanders.map):
 
         st.write("")
@@ -69,7 +72,6 @@ def display_expander_transport_type_comparison():
             - Time, Costs
             - Type of Cargo 
             - Infrasture availability  
-        
         """)
 
         st.write("")
@@ -116,58 +118,59 @@ def display_expander_truck():
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def display_expander_train(
-  at: pd.DataFrame,
-  cz: pd.DataFrame,
-  de: pd.DataFrame,
-  sk: pd.DataFrame,
-  pl: pd.DataFrame,       
-):
-  with st.expander("Train / Rails", icon=UiConfigAndIcons.BusinessIcons.train):
+    at: pd.DataFrame,
+    cz: pd.DataFrame,
+    de: pd.DataFrame,
+    sk: pd.DataFrame,
+    pl: pd.DataFrame,       
+    ):
 
-      st.write("")
-      st.write(f"""- Average speed: **{TRANSPORT_SPEED['train']} km/h**""")
-      st.write("""
-      -   Train does **not need breaks** for the driver (in comparison with Truck)
-          - The transport planning includes also **change of the drivers**, if it is that long
-          - Train jurney is **not** interrupted by mandatory breaks  
-      """)
+    with st.expander("Train / Rails", icon=UiConfigAndIcons.BusinessIcons.train):
 
-      st.write("""- But is **less flexible** - Only some cities connected by rails""")
+        st.write("")
+        st.write(f"""- Average speed: **{TRANSPORT_SPEED['train']} km/h**""")
+        st.write("""
+        - Train does **not need breaks** for the driver (in comparison with Truck)
+            - The transport planning includes also **change of the drivers**, if it is that long
+            - Train jurney is **not** interrupted by mandatory breaks  
+        """)
+
+        st.write("""- But is **less flexible** - Only some cities connected by rails""")
 
 
-      tab1, tab2, tab3, tab4, tab5 = st.tabs([
+        tab1, tab2, tab3, tab4, tab5 = st.tabs([
             "CZ",
             "SK", 
             "AT",
             "DE",
             "PL"
-      ])
+        ])
 
-      with tab1:
+        with tab1:
             st.write("")
             st.image("Pictures/Function_7/F7_train_cityname_cz.svg", width = 580)
             st.write("")
             st.dataframe(cz)
 
-      with tab2:
+        with tab2:
             st.write("")
             st.image("Pictures/Function_7/F7_train_cityname_sk.svg", width = 460)
             st.write("")
             st.dataframe(sk)
 
-      with tab3:
+        with tab3:
             st.write("")
             st.image("Pictures/Function_7/F7_train_cityname_at.svg", width = 430)
             st.write("")
             st.dataframe(at)
 
-      with tab4:
+        with tab4:
             st.write("")
             st.image("Pictures/Function_7/F7_train_cityname_de.svg", width = 360)
             st.write("")
             st.dataframe(de)
 
-      with tab5:
+        with tab5:
             st.write("")
             st.image("Pictures/Function_7/F7_train_cityname_pl.svg", width = 410)
             st.write("")
@@ -176,53 +179,53 @@ def display_expander_train(
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def display_expander_air(
-  at: pd.DataFrame,
-  cz: pd.DataFrame,
-  de: pd.DataFrame,
-  sk: pd.DataFrame,
-  pl: pd.DataFrame,       
-):
+    at: pd.DataFrame,
+    cz: pd.DataFrame,
+    de: pd.DataFrame,
+    sk: pd.DataFrame,
+    pl: pd.DataFrame,       
+    ):
 
-  with st.expander("Airplane", icon=UiConfigAndIcons.BusinessIcons.airplane):
-      st.write("")
-      st.write(f"""- Average speed: **{TRANSPORT_SPEED['airplane']} km/h**""")
-      st.write("""- Very expensive but fast -> Beneficial for time critical goods/transports""")
-      st.write("""- Only some cities connected""")
-      ''
+    with st.expander("Airplane", icon=UiConfigAndIcons.BusinessIcons.airplane):
+        st.write("")
+        st.write(f"""- Average speed: **{TRANSPORT_SPEED['airplane']} km/h**""")
+        st.write("""- Very expensive but fast -> Beneficial for time critical goods/transports""")
+        st.write("""- Only some cities connected""")
+        ''
 
-      tab1, tab2, tab3, tab4, tab5 = st.tabs([
-          "CZ",
-          "SK",
-          "AT",
-          "DE",
-          "PL"        
-      ])
+        tab1, tab2, tab3, tab4, tab5 = st.tabs([
+            "CZ",
+            "SK",
+            "AT",
+            "DE",
+            "PL"        
+        ])
 
-      with tab1:       
+        with tab1:       
             st.write("")
             st.image("Pictures/Function_7/F7_air_cityname_cz.svg", width = 580)
             ''
             st.dataframe(cz)
 
-      with tab2:
+        with tab2:
             st.write("")
             st.image("Pictures/Function_7/F7_air_cityname_sk.svg", width = 460)
             st.write("")
             st.dataframe(sk)
 
-      with tab3:
-          st.write("")
-          st.image("Pictures/Function_7/F7_air_cityname_at.svg", width = 430)
-          st.write("")
-          st.dataframe(at)
+        with tab3:
+            st.write("")
+            st.image("Pictures/Function_7/F7_air_cityname_at.svg", width = 430)
+            st.write("")
+            st.dataframe(at)
 
-      with tab4:
+        with tab4:
             st.write("")
             st.image("Pictures/Function_7/F7_air_cityname_de.svg", width = 360)
             st.write("")
             st.dataframe(de)
 
-      with tab5:
+        with tab5:
             st.write("")
             st.image("Pictures/Function_7/F7_air_cityname_pl.svg", width = 410)
             st.write("")
@@ -357,7 +360,8 @@ def display_expander_currency_and_rate(
     criteria_dataset_eur: pd.DataFrame,
     default_costs_kc: Styler,
     default_costs_eur: Styler 
-):
+    ):
+
     with st.expander("Currency and rate - API", icon = ":material/payments:"):
         st.write("")
         st.write("")
@@ -417,3 +421,191 @@ def display_expander_currency_and_rate(
                 - In case that the **rate is in** this range the application calculates with these **default** values
                 - In case that the **rate is different** the relevant % increas/decrease is calculated **from the default values**
                 """)
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def display_expander_city_statistics(data: dict):
+
+    '''
+    - Cache used as this expander is heavy
+        -> time save from 0.3663 to 0.0071 seconds 
+    '''
+
+    country_obj: dict = data["country"]
+    at: dict = country_obj["at"]
+    cz: dict = country_obj["cz"]
+    de: dict = country_obj["de"]
+    pl: dict = country_obj["pl"]
+    sk: dict = country_obj["sk"]
+
+    df_dict: dict = data["transport_summary"]["df"]
+    df_dict_per_country: dict = data["transport_summary_per_country"]
+
+    transport_list: list = [transport.capitalize() for transport in data["transport_list"]]
+
+
+    # Overall - Bar chart - split countries
+    overall_countries = [
+        [
+            country.upper()
+            for country in data["country_list"]
+            for _ in data["transport_list"]
+        ],
+        [
+            ("air" if transport == "airplane" else transport).capitalize()
+            for _ in data["country_list"]
+            for transport in data["transport_list"]
+        ]
+    ]
+
+
+    available = [
+        data["country"][country]["transport"][transport]["available"]
+        for country in data["country_list"]
+        for transport in data["transport_list"]
+    ]
+
+    not_available = [
+        data["country"][country]["transport"][transport]["not_available"]
+        for country in data["country_list"]
+        for transport in data["transport_list"]
+    ]
+
+
+    fig_bar_countries = go.Figure()
+
+    fig_bar_countries.add_bar(
+        x = overall_countries,
+        y = available,
+        name= "Available",
+        text = available,
+        marker = dict(
+        color = 'rgba(0, 105, 0, 0.8)',
+        )
+    )
+    
+    fig_bar_countries.add_bar(
+        x = overall_countries,
+        y = not_available,
+        name = "Not available",
+        text = not_available,
+        marker = dict(
+        color='rgba(175, 175, 175, 0.66)',
+        )
+    )
+
+    fig_bar_countries.update_layout(barmode="relative")
+    fig_bar_countries.update_layout(title = "Transport type availability - Country split")
+
+
+    # Overall - Barch chart 
+    available_overall = [
+        item["Available"]
+        for item in data["transport_summary"]["values"].values()
+    ]
+    
+    not_available_overall = [
+        item["Not available"]
+        for item in data["transport_summary"]["values"].values()
+    ]
+
+    fig_overall = go.Figure()
+    fig_overall.add_bar(
+        x = transport_list,
+        y = available_overall,
+        name = "Available", 
+        text = available_overall,
+        marker=dict(
+        color='rgba(0, 105, 0, 0.8)',
+        )
+    )
+
+    fig_overall.add_bar(
+        x = transport_list,
+        y = not_available_overall,
+        name = "Not available",
+        text = not_available_overall,
+        marker = dict(
+        color='rgba(175, 175, 175, 0.66)',
+        )
+    )
+
+    fig_overall.update_layout(barmode="relative")
+    fig_overall.update_layout(title = "Transport type availability")
+
+
+    with st.expander("City statistics - Dashboard", icon = ":material/analytics:"):
+
+        st.write(f"""
+        - Number of cities: **{data["sum_city"]}**
+        - **AT** - Austria: **{at["cities"]["count"]}**
+        - **CZ** - Czech Republic: **{cz["cities"]["count"]}**
+        - **DE** - Germany: **{de["cities"]["count"]}**
+        - **PL** - Poland: **{pl["cities"]["count"]}**
+        - **SK** - Slovakia: **{sk["cities"]["count"]}**
+        """)
+        
+        ''
+        st.write("Ratio of **how many cities available** (:green[**GREEN**]) or not **based on Transport type**.")
+        ''
+
+
+        base_tabs = ["Bar - Split", "Bar - Overall", "% Overall"]
+        dynamic_tabs = [f"% {item.upper()}" for item in data["country_list"]]
+
+        tabs = st.tabs(base_tabs + dynamic_tabs)
+
+        tab1, tab2, tab3 = tabs[:3]
+        other_tabs = tabs[3:]
+
+        config_chart = {
+        "template": "streamlit" 
+        }
+
+        with tab1:
+            with st.container(border=True):
+                st.plotly_chart(fig_bar_countries, config=config_chart)
+
+        with tab2:
+            with st.container(border=True):
+                st.plotly_chart(fig_overall, config=config_chart)
+
+        with tab3:
+            with st.container(border=True):
+              columns = st.columns(
+                len(data["transport_list"]),
+                gap = "large"
+              )
+              
+              for col, transport in zip(columns, data["transport_list"]):
+                    col.plotly_chart(
+                        create_pie_chart_f7(
+                            df_dict[transport],
+                            "Result",
+                            "Number",
+                            f"{transport.capitalize()}"
+                        ),
+                        config=config_chart,
+                        key=f"f7_pie_chart_generic_{transport}"
+                    )
+
+        for tab, country in zip(other_tabs, data["country_list"]):
+            with tab:
+              with st.container(border=True):
+
+                columns = st.columns(
+                    len(data["transport_list"]),
+                    gap = "large"
+                )
+
+                for col, transport in zip(columns, data["transport_list"]):
+                    col.plotly_chart(
+                        create_pie_chart_f7(
+                            df_dict_per_country[country.lower()][transport],
+                            "Result",
+                            "Number",
+                            f"{country.upper()} {transport.capitalize()}"
+                        ),
+                        config=config_chart,
+                        key=f"f7_pie_chart_{country.lower()}_{transport}"
+                    )

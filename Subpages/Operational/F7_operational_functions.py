@@ -165,22 +165,6 @@ def determin_square_price_per_rate(price: dict, criteria: dict, currency: str, t
             pass
 
 
-def get_list_cities_if_transport_available(a:dict, country_code: str, transport: str) -> tuple[list, list]:
-
-    list_result = []
-
-
-    for item in a[country_code]:
-        l3 = a[country_code][item][transport]
-        
-        if l3 == 'y':
-            list_result.append(item)
-
-    count = len(list_result)
-    
-    return list_result, count
-
-
 def adjust_text_for_ui(a: list) -> list:
 
     output = []
@@ -224,31 +208,16 @@ def create_df_transport_overview(dataset:dict, country_code: str) -> pd.DataFram
 
 def create_df_particular_transport_overview(data_input: list, column_name: str) -> pd.DataFrame:
 
-        df = pd.DataFrame({
-        column_name : data_input
-        })
+    df = pd.DataFrame({
+    column_name : data_input
+    })
 
-        # Reset index to have nice order 0, 1, 2... after the sorting
-        df = df.sort_values(column_name).reset_index(drop=True)
+    # Reset index
+    df = df.sort_values(column_name).reset_index(drop=True)
 
-        df.index +=1
+    df.index +=1
 
-        return df
-
-
-def get_list_cities(a: dict, country_code: str) -> tuple[list, int]:
-
-    # list_country_az = []
-    list_country = []
-
-    for item in a[country_code]:
-        list_country.append(item)
-        # list_country_az.append(item)
-    
-    list_country.sort()
-    count = len(list_country)
-
-    return list_country, count
+    return df
 
 
 def get_currency_option(config_data: dict, country_code_from: str, country_code_to: str) -> list:
@@ -667,50 +636,38 @@ def get_calculation_time_break(time_journey: float):
 
 
 # ===== Charts =====
-def create_pie_chart(df: pd.DataFrame, title: str) -> Figure:
-    
-    fig_pie = px.pie(
+def create_pie_chart_f7(
+    df: pd.DataFrame,
+    names: str,
+    values: str,
+    title: str | None = None, 
+    drop_zero: bool = False, 
+    drop_from: str | None = None
+    ) -> Figure:
+
+
+    # Drop rows with 0 costs to do not appear in the chart
+    if drop_zero:
+        index = df[(df[drop_from] == 0)].index
+        df.drop(index, inplace=True)
+
+    chart = px.pie(
         df, 
-        names = "Result",
-        values = "Number",
+        names = names,
+        values = values,
         title = title,
-        color = "Result",
-        color_discrete_map={'Available':'rgba(0, 105, 0, 0.8)','Not available':'rgba(175, 175, 175, 0.66)',}
-        )
-    
-    fig_pie.update_traces(texttemplate="%{percent:.2%}")
-    fig_pie.update_layout(showlegend = False)
+        color=names,
+        color_discrete_map={
+          "Available":"rgba(0, 105, 0, 0.8)",
+          "Not available":"rgba(175, 175, 175, 0.66)",
+        }
+    )
 
-    return fig_pie
+    # To display 2 decimals in the chart
+    chart.update_traces(texttemplate="%{percent:.2%}")
+    chart.update_layout(showlegend = False)
 
-
-def build_pie_chart(list_cities: list, list_cities_transport: list, title: str) -> Figure:
-
-    '''
-    - Function called specifically from VISUALIZATION STEPS st.plotly_chart
-    - Combines multiple steps 
-        - count len() of lists 
-        - created DF
-        - passing the DF to another function to build figures
-
-    - this customized functions saves a need to create multiple variables in main.py and returns fig
-    '''
-
-    count_list_cities = len(list_cities)
-    count_list_cities_transport = len(list_cities_transport)
-
-    difference = count_list_cities - count_list_cities_transport
-
-    df = pd.DataFrame({
-        "Number" : [count_list_cities_transport , difference],
-        "Result" : ["Available", "Not available",]
-        })
-    
-   
-    # Calling function for pie chart
-    fig_pie = create_pie_chart(df, title)
-
-    return fig_pie
+    return chart
 
 
 # ===== UI functions ======
